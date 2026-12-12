@@ -170,7 +170,7 @@ const SCENES={
   lights:[{type:'window',dir:[0.15,-1,0.7],color:[0.5,0.62,0.8],I:0.4,spread:0.03,K:4}],
   key:{type:'point',pos:[350,22,45],color:[1.0,0.68,0.34],I:5.0,r0:26,R:330,size:2.2,K:8,wrap:0.05},
   glim:{color:[0.6,0.95,1.0],I:4.2,r0:24,R:125,wrap:0.15},haze:null},
- street:{amb:[0.06,0.072,0.115],
+ street:{rain:1,amb:[0.06,0.072,0.115],
   lights:[{type:'dir',dir:[-0.35,0.5,0.8],color:[0.45,0.58,0.85],I:0.3,spread:0.02,K:3},
    {type:'point',pos:[412,24,26],color:[0.35,0.95,0.88],I:1.5,r0:14,R:95,size:1.5,K:3,wrap:0.15},
    {type:'point',pos:[142,8,70],color:[1.0,0.7,0.4],I:1.8,r0:14,R:105,size:1.5,K:3,wrap:0.1},
@@ -202,7 +202,7 @@ const SCENES={
   lights:[{type:'dir',dir:[0.12,0.6,0.75],color:[0.4,0.5,0.75],I:0.2,spread:0.06,K:3}],
   key:{type:'window',dir:[0.3,-1,0.62],color:[0.5,0.64,0.95],I:2.0,spread:0.03,K:6},
   glim:{color:[0.6,0.95,1.0],I:4.2,r0:24,R:125,wrap:0.15},haze:null,shaft:0.03},
- hill:{art:'hill',amb:[0.055,0.07,0.115],
+ hill:{art:'hill',rain:1.25,amb:[0.055,0.07,0.115],
   lights:[{type:'dir',dir:[-0.3,0.5,0.8],color:[0.45,0.58,0.85],I:0.34,spread:0.02,K:3},
    {type:'point',pos:[304,7,26],color:[1.0,0.25,0.18],I:1.2,r0:10,R:70,size:1.5,K:2,wrap:0.2}],
   key:{type:'point',pos:[240,9,62],color:[1.0,0.7,0.36],I:5.2,r0:26,R:260,size:2.2,K:8,wrap:0.05},
@@ -698,11 +698,7 @@ function build(scene){
   box(300,158,314,170,0,18,(u,v,w,d)=>{const e=Math.min(u,w-1-u)+Math.min(v,d-1-v);if(e<2)return null;return (u>2&&u<w-3&&v>2&&v<d-3)?P.soil:P.bin;},(u,v,w,h)=>{if(u<1||u>=w-1)return null;K=(v%6===0)?0.7:1;return P.bin;});
   box(213,161,216,164,0,42,()=>P.pole,(u,v)=>{K=u===1?1.4:0.9;return P.pole;});
   box(206,161,223,163,42,11,()=>P.pole,(u,v,w,h)=>{if(u<1||u>=w-1||v<1||v>=h-1){K=0.8;return P.pole;}if(v>=6&&v<9&&u>3&&u<w-4){return P.signInk;}if(v>=3&&v<5&&u>3&&u<w-6){K=0.6;return P.paper;}return P.signBg;},{noHf:1});
-  // rain, stopped in mid-air
-  cur=255;
-  for(let k=0;k<(V.dusk?0:380);k++){const x=(hash2(k,11)*W)|0,y=3+hash2(k,23)*172,z=5+hash2(k,37)*84,sy=Math.round(WALL+y-z);if(sy<2||sy>=H-1)continue;
-   const i=sy*W+x;if(G.emi[i*3]+G.emi[i*3+1]+G.emiL[i*3]>0.05)continue;if(G.pos[i*3+1]>y)continue;
-   const c=[0.5,0.58,0.68];K=1;E=null;GL=0;put(x,sy,c,x+0.5,y,z,0,0.6,0.8);K=0.55;put(x,sy-1,c,x+0.5,y,z+1,0,0.6,0.8);}
+  // rain is drawn live by rain() in light.js
  }
 
 
@@ -955,11 +951,7 @@ function build(scene){
   // rocks
   const rock=(x0,y0,x1,y1,h)=>box(x0,y0,x1,y1,0,h,(u,v,w,d)=>{const e=Math.min(u,w-1-u)+Math.min(v,d-1-v);if(e<3)return null;K=0.8+0.3*vnoise(u/4,v/3);return P.stone;},(u,v,w,hh)=>{if(u<2||u>=w-2)return null;K=0.65+0.3*vnoise(u/4,v/3+5);return P.stone;});
   rock(380,84,406,98,9);rock(40,142,60,152,6);rock(418,150,446,164,10);
-  // rain, stopped in mid-air
-  cur=255;
-  for(let k=0;k<300;k++){const x=(hash2(k,11)*W)|0,y=3+hash2(k,23)*172,z=5+hash2(k,37)*84,sy=Math.round(WALL+y-z);if(sy<2||sy>=H-1)continue;
-   const i=sy*W+x;if(G.emi[i*3]+G.emi[i*3+1]+G.emiL[i*3]>0.05)continue;if(G.pos[i*3+1]>y)continue;
-   const c=[0.5,0.58,0.68];K=1;E=null;GL=0;put(x,sy,c,x+0.5,y,z,0,0.6,0.8);K=0.55;put(x,sy-1,c,x+0.5,y,z+1,0,0.6,0.8);}
+  // rain is drawn live by rain() in light.js
  }
  // ====================== inside the tower: the transmitter room ======================
  function tower(){
@@ -1358,7 +1350,67 @@ function glow(out,cx,cy,rad,col,core){
  const x0=Math.max(0,Math.floor(cx-rad)),x1=Math.min(W-1,Math.ceil(cx+rad)),y0=Math.max(0,Math.floor(cy-rad)),y1=Math.min(H-1,Math.ceil(cy+rad)),s2=rad*rad/5;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x+0.5-cx,dy=y+0.5-cy,d2=dx*dx+dy*dy;let v=Math.exp(-d2/s2)*0.75;if(d2<core*core)v=1.6;const o=(y*W+x)*4;out[o]+=col[0]*v*255;out[o+1]+=col[1]*v*255;out[o+2]+=col[2]*v*255;}
 }
-const API={W,H,WALL,DEPTH,SCENES,ST,create,prepare,prepareSteps,setLamp,computeLit,drawChar,charLight,makeChars,glow,march,hash2};
+// falling rain: every drop is followed in world space, hidden behind whatever stands in front of it, lit by the lights it falls through, and splashes where it lands
+const RF=11,RSL=0.13,RCOL=[0.62,0.72,0.86];
+function rainLightAt(S,x,y,z,o,k){
+ const sc=S.sc,am=sc.amb;let r=am[0]*1.2+0.13,g=am[1]*1.2+0.15,b=am[2]*1.2+0.19;
+ for(let q=0;q<=sc.lights.length;q++){const Lt=q<sc.lights.length?sc.lights[q]:sc.key,I=Lt.I*(q<sc.lights.length?1:S.lampI);if(I<=0.001)continue;
+  const s=lightAt(S.G,Lt,x,y,z)*I*(Lt.type==='point'?0.62:0.3);if(s>0){r+=Lt.color[0]*s;g+=Lt.color[1]*s;b+=Lt.color[2]*s;}}
+ o[k]=r>1.5?1.5:r;o[k+1]=g>1.5?1.5:g;o[k+2]=b>1.5?1.5:b;
+}
+function rainSpawn(S,k,first){
+ const R=S.rain,d=R.d,o=k*RF,hf=S.G.hf;
+ const gx=-14+Math.random()*(W+14),gy=1+Math.random()*(DEPTH-2),qx=clamp(Math.round(gx),0,W-1),zl=hf[Math.round(gy)*W+qx]||0,top=WALL+gy+6+Math.random()*50;
+ d[o]=gx;d[o+1]=gy;d[o+2]=first?zl+Math.random()*(top-zl):top;d[o+3]=zl;d[o+4]=215+Math.random()*95;
+ rainLightAt(S,qx,gy,Math.min(zl+9,90),d,o+5);rainLightAt(S,qx,gy,Math.min(zl+58,94),d,o+8);
+}
+function rainHid(chars,sx,sy,gy){
+ for(let m=0;m<chars.length;m++){const c=chars[m];if(c.ghost||c.y<=gy)continue;const sp=c.sp,u=sx-c.x0;if(u<0||u>=sp.nc)continue;
+  const r=sp.nr-1+(c.zb||0)-(WALL+Math.round(c.y)-sy);if(r>=0&&r<sp.nr&&sp.a[r*sp.nc+u])return true;}
+ return false;
+}
+function rain(S,out,dt,chars,glim,walker){
+ const dens=S.sc.rain;if(!dens)return;
+ if(!S.rain){const n=Math.round(340*dens);S.rain={n:n,d:new Float32Array(n*RF),sp:[],lampI:S.lampI};for(let k=0;k<n;k++)rainSpawn(S,k,true);}
+ const R=S.rain,d=R.d,pos=S.G.pos,sps=R.sp,gc=S.sc.glim,useG=!!glim&&glim.on,gI=useG?gc.I*(glim.I===undefined?1:glim.I):0,gR2=gc.R*gc.R,g02=gc.r0*gc.r0;
+ const wx=walker?walker.x:-99,wy=walker?walker.y:-99,wh=walker&&walker.sp?walker.sp.nr-2:0;
+ if(dt>0.05)dt=0.05;
+ for(let k=0;k<R.n;k++){
+  const o=k*RF,gx=d[o],gy=d[o+1],v=d[o+4];let zl=d[o+3],head=0;
+  if(wh&&gx>wx-6&&gx<wx+6&&gy>wy-2.5&&gy<wy+2.5&&zl<wh){zl=wh;head=1;}
+  const z=d[o+2]-v*dt;
+  if(z<=zl){if(sps.length<420)sps.push({x:gx,y:head?wy+0.6:gy,z:zl,t:0,head:head,ob:zl>1.5?1:0,r:d[o+5],g:d[o+6],b:d[o+7]});rainSpawn(S,k,false);continue;}
+  d[o+2]=z;
+  let gr=0,gg=0,gb=0;
+  if(useG){const dx=glim.x-gx,dy=glim.y-gy,dz=glim.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2<gR2){const f=d2/gR2,s=gI*(1-f*f)*(1-f*f)/(1+d2/g02)*0.4;gr=gc.color[0]*s;gg=gc.color[1]*s;gb=gc.color[2]*s;}}
+  const len=8+((v*0.02)|0),far=0.62+0.38*gy/DEPTH;
+  for(let q=0;q<len;q++){
+   const zz=z+q;if(zz<zl)continue;const sy=Math.round(WALL+gy-zz);if(sy<0)break;if(sy>=H)continue;
+   const sx=Math.round(gx-(zz-zl)*RSL);if(sx<0||sx>=W)continue;const i=sy*W+sx;
+   if(pos[i*3+1]>gy+0.5)continue;if(rainHid(chars,sx,sy,gy))continue;
+   let t=(zz-zl)/50;if(t>1)t=1;const a=(1-q/len)*far*255;
+   const lr=d[o+5]+(d[o+8]-d[o+5])*t+gr,lg=d[o+6]+(d[o+9]-d[o+6])*t+gg,lb=d[o+7]+(d[o+10]-d[o+7])*t+gb,p=i*4;
+   out[p]+=RCOL[0]*lr*a;out[p+1]+=RCOL[1]*lg*a;out[p+2]+=RCOL[2]*lb*a;
+  }
+ }
+ // splashes: a bright hit, a small crown of droplets, then a ring that spreads on the surface it landed on
+ let w=0;
+ for(let m=0;m<sps.length;m++){
+  const s=sps[m];s.t+=dt;if(s.t>0.3)continue;sps[w++]=s;
+  const sx=Math.round(s.x),sy=Math.round(WALL+s.y-s.z),t=s.t,far=0.7+0.3*s.y/DEPTH;
+  let gr=0,gg=0,gb=0;
+  if(useG){const dx=glim.x-s.x,dy=glim.y-s.y,dz=glim.z-s.z,d2=dx*dx+dy*dy+dz*dz;if(d2<gR2){const f=d2/gR2,q=gI*(1-f*f)*(1-f*f)/(1+d2/g02)*0.4;gr=gc.color[0]*q;gg=gc.color[1]*q;gb=gc.color[2]*q;}}
+  const cr=RCOL[0]*(s.r+gr)*far*255,cg=RCOL[1]*(s.g+gg)*far*255,cb=RCOL[2]*(s.b+gb)*far*255;
+  const dot=(x,y,a,flat)=>{if(x<0||x>=W||y<0||y>=H)return;const i=y*W+x,j=i*3;
+   if(flat){if(s.head||pos[j+1]>s.y+3.5||pos[j+1]<s.y-3.5||pos[j+2]>s.z+1.5||pos[j+2]<s.z-1.5)return;}else if(pos[j+1]>s.y+1.5)return;
+   if(rainHid(chars,x,y,s.y))return;const p=i*4;out[p]+=cr*a;out[p+1]+=cg*a;out[p+2]+=cb*a;};
+  if(t<0.07){dot(sx,sy,2.6,0);dot(sx,sy-1,1.5,0);dot(sx-1,sy,1.1,0);dot(sx+1,sy,1.1,0);}
+  else if(t<0.17){const u=(t-0.07)/0.1,h=Math.round(1+u*2.2-u*u*1.2),e=1+Math.round(u*2),a=1.9-u*0.7;dot(sx-e,sy-h,a,0);dot(sx+e,sy-h,a,0);dot(sx,sy-h-1,a*0.8,0);dot(sx,sy,1.2,1);}
+  else{const u=(t-0.17)/0.13,rx=2+Math.round(u*2.4),a=(1.25-u)*(s.ob?0.9:1.15);dot(sx-rx,sy,a,1);dot(sx+rx,sy,a,1);dot(sx-rx+1,sy-1,a*0.8,1);dot(sx+rx-1,sy-1,a*0.8,1);dot(sx-rx+1,sy+1,a*0.8,1);dot(sx+rx-1,sy+1,a*0.8,1);if(rx>3){dot(sx,sy-1,a*0.6,1);dot(sx,sy+1,a*0.6,1);}}
+ }
+ sps.length=w;
+}
+const API={W,H,WALL,DEPTH,SCENES,ST,create,prepare,prepareSteps,setLamp,computeLit,drawChar,charLight,makeChars,glow,rain,march,hash2};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.Lantern=API;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -1374,15 +1426,20 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 // ---------- sound (made in the page, no files) ----------
-let AC=null,master=null,humG=null,muted=false;
+let AC=null,master=null,humG=null,rainG=null,rainV=0,muted=false;
 function audioInit(){
  if(AC)return;
  try{
   AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:0.6;master.connect(AC.destination);
   humG=AC.createGain();humG.gain.value=0;humG.connect(master);
+  rainG=AC.createGain();rainG.gain.value=0;rainG.connect(master);
+  {const n=AC.sampleRate*2,buf=AC.createBuffer(1,n,AC.sampleRate),a=buf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*0.6+(Math.random()*2-1)*0.4;a[i]=l;}
+   const s=AC.createBufferSource(),hp=AC.createBiquadFilter(),lp=AC.createBiquadFilter();s.buffer=buf;s.loop=true;hp.type='highpass';hp.frequency.value=700;lp.type='lowpass';lp.frequency.value=5200;s.connect(hp);hp.connect(lp);lp.connect(rainG);s.start();}
+  rainSnd(rainV);
   for(const f of [55,110.7,165.2]){const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.value=f<60?0.5:0.18;o.connect(g);g.connect(humG);o.start();}
  }catch(e){AC=null;}
 }
+function rainSnd(v){rainV=v;if(AC&&rainG)rainG.gain.linearRampToValueAtTime(v,AC.currentTime+0.8);}
 function hum(v){if(AC)humG.gain.linearRampToValueAtTime(v,AC.currentTime+0.6);}
 function tone(f,d,type,v,slide,delay){
  if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(delay||0);
@@ -1543,7 +1600,7 @@ const DATA={
   {id:'bed',m:[60,56,20],stand:[118,70],act:async()=>{await say("Still warm. You don't remember getting up.");}},
   {id:'board',m:[67,0,62],stand:[124,30],face:'b',act:async()=>{await say("Your clue board. The strings look different in the dark.");}},
   {id:'shelf',m:[146,10,50],stand:[146,28],face:'b',act:async()=>{await say("Detective paperbacks. None of them start like this.");}},
-  {id:'window',m:[240,0,54],stand:[240,12],face:'b',act:async()=>{if(F.event)await say("The rain has stopped in mid-air. Every drop hangs exactly where it was.");else await say("Rain on the glass. On the hill, the red light of the tower blinks, slow as breathing.");}},
+  {id:'window',m:[240,0,54],stand:[240,12],face:'b',act:async()=>{if(F.event)await say("It is still raining. Out there the drops land, and nothing gets wet.");else await say("Rain on the glass. On the hill, the red light of the tower blinks, slow as breathing.");}},
   {id:'desk',m:[393,10,52],stand:[362,56],face:'b',act:async()=>{await say("Homework, due Friday: \"Write about something our town forgot.\"");}},
   {id:'dresser',m:[50,160,27],stand:[64,140],act:async()=>{await say("The photo of you and Dad outside the shop. In this light you can't make out his face.");}},
   {id:'box',m:[314,150,15],stand:[314,132],act:async()=>{await say("Valves, a dial, a cracked speaker. All of it quiet.");}},
@@ -1676,7 +1733,7 @@ const INTRO={
  },
  street:async()=>{
   await say("Larch Street.");
-  await say("The rain isn't falling. It hangs in the air, waiting.");
+  await say("The rain falls, and the street stays dry. Every drop splashes, and is gone.");
   await say("Under the street lamp, someone is standing very still.");
   hint('Look around, or walk to the figure under the lamp.');
  },
@@ -1792,7 +1849,7 @@ async function encounter(){
   if(a===0){
    glim.tgt=[echo.x-18,echo.y+5,36];await wait(520);
    if(lit){sfx.chime();await say(used.shine?"Glim drifts close again. The face holds a little longer this time.":"Glim drifts close. For a second the Echo has a face: a girl your age, mouth open, mid-word."+(F.clues.photo?" You have seen that face today.":""));used.shine=true;unrest-=3;}
-   else{await say("Glim's light finds only hanging rain.");}
+   else{await say("Glim's light finds only falling rain.");}
    glim.tgt=null;
   }else if(a===1){
    if(!lit){frags++;
@@ -1938,7 +1995,7 @@ async function enter(ph){
  await fade(1,600);showPanel(false);
  const slow=setTimeout(()=>hint('One moment'),350);
  const c=await loadPlace(ph);clearTimeout(slow);hint('');
- setPlace(ph,c);hum(DATA[ph].hum!=null?DATA[ph].hum:ph==='night'?0.05:ph==='street'?0.06:0);
+ setPlace(ph,c);rainSnd(Sc.sc.rain?0.085*Sc.sc.rain:0);hum(DATA[ph].hum!=null?DATA[ph].hum:ph==='night'?0.05:ph==='street'?0.06:0);
  await wait(60);await fade(0,900);
  if(INTRO[ph])await INTRO[ph]();
 }
@@ -2017,7 +2074,7 @@ function update(dt){
  if(echo){if(!echo.still)echo.zb=Math.round(2+Math.sin(time*1.7)*1.4);echo.phase=Math.floor(time*1.5)&1;}
  for(const n of npcs)if(n.ghost)n.phase=Math.floor(time*1.5)&1;
 }
-const gl={on:false,x:0,y:0,z:0,I:1},draw=[];
+const gl={on:false,x:0,y:0,z:0,I:1},draw=[];let frameDt=0.016;
 function render(){
  frameNo++;
  gl.on=glim.on&&glim.I>0.01;gl.x=Math.round(glim.x*2)/2;gl.y=Math.round(glim.y*2)/2;gl.z=Math.round(glim.z*2)/2;gl.I=Math.round(glim.I*20)/20;
@@ -2028,6 +2085,7 @@ function render(){
  out.set(Sc.litOut);
  draw.length=0;draw.push(hero);for(const n of npcs)draw.push(n);if(echo&&echo.ghost!==3){echo.x0=Math.round(echo.x-echo.sp.nc/2);draw.push(echo);}
  draw.sort((a,b)=>a.y-b.y);for(const c of draw)E.drawChar(Sc,c,gl.on?gl:null,out);
+ if(Sc.sc.rain)E.rain(Sc,out,frameDt,draw,gl.on?gl:null,hero);
  if(glim.on){const gy=WALL+glim.y-glim.z-glim.bob,v=Math.min(1.3,glim.I);E.glow(out,glim.x,gy,8,[0.45*v,0.8*v,0.9*v],1.25);}
  if(started&&!busy){
   const pulse=0.55+0.45*Math.sin(time*4);
@@ -2038,7 +2096,7 @@ function render(){
 }
 function loop(ts){
  const dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;
- if(Sc&&Sc.ready&&chars&&hero.sp){update(dt);render();}
+ frameDt=dt;if(Sc&&Sc.ready&&chars&&hero.sp){update(dt);render();}
  requestAnimationFrame(loop);
 }
 
@@ -2097,7 +2155,7 @@ async function battle(cfg){
   const a=o[await choose(o,lit?cfg.litLine:cfg.darkLine)].k;guard=false;hint('');
   if(a==='shine'){
    await glimTo(echo.x-18,echo.y+5,36,520);
-   if(lit){sfx.chime();await say(used.shine?cfg.shine[1]:cfg.shine[0]);used.shine=true;unrest-=3;}else await say("Glim's light finds only hanging rain.");
+   if(lit){sfx.chime();await say(used.shine?cfg.shine[1]:cfg.shine[0]);used.shine=true;unrest-=3;}else await say("Glim's light finds only falling rain.");
    glim.tgt=null;
   }else if(a==='listen'){
    if(!lit){const fresh=frags<cfg.frag.length;await say(cfg.frag[Math.min(frags,cfg.frag.length-1)],cfg.name);frags++;unrest-=fresh?2:1;}
@@ -2357,7 +2415,7 @@ Object.assign(DATA,{
   {id:'mydesk',m:[190,100,30],stand:[145,104],hot:true,act:tellPlan}
  ]},
  c3street:{scene:'street',chip:'Larch Street · 3:17 a.m.',spawn:[142,13],glim:true,hum:0.06,npcs:streetFriends,echo:()=>({x:372,y:66}),spots:[
-  fspot('noor',SPOS,async()=>{await say("Noor is touching a raindrop with one finger. It doesn't wet her.");await say("This goes at the top of the list.",'Noor');}),
+  fspot('noor',SPOS,async()=>{await say("Noor holds one hand out in the rain. It doesn't wet her.");await say("This goes at the top of the list.",'Noor');}),
   fspot('tavi',SPOS,async()=>{await say("3:17. My watch says 3:17. My watch is never right.",'Tavi');}),
   fspot('june',SPOS,async()=>{await say("June is recording the silence.");await say("It isn't silence. Listen. It's one long note.",'June');}),
   {id:'poster',m:[377,0,46],stand:[372,14],face:'b',act:async()=>{await say("The fair notice. Third row, by the window: a grey smudge where a face should be.");F.poster=true;await addClue('smudge');}},
@@ -2392,7 +2450,7 @@ Object.assign(INTRO,{
   hint('Talk to your friends. Then make your plan at your own desk.');
  },
  c3street:async()=>{
-  await say("3:17 a.m. The rain has stopped in mid-air again.");
+  await say("3:17 a.m. The same rain is falling again.");
   await say("This time you are not alone.");
   await say("Glim comes out of your hood. Nobody screams.");
   await say("Oh. Hello.",'June');
@@ -2629,7 +2687,7 @@ async function finalChoice6(){
   sfx.pop();await flicker([[0.5,80],[0.9,90],[0.25,90],[0.7,70],[0.1,120],[0,300]]);hum(0);
   await say("The hum stops. You stopped hearing it years ago. Its absence is the loudest thing you have ever heard.");
   await say("Down in the town, a light comes on. Then another. Then all of them.");
-  await say("And the rain falls. All of it at once, thirty years of 3:17, hitting the ground.");
+  await say("And the rain stops. Thirty years of 3:17, and the last drop hits the ground.");
   await fade(1,900,'#dfe8ee');
   const li=[["Monday. Nobody opens a shop. People stand in the street and say names to each other. Forty-one of them."],
    ["The bakery's shutters go up before noon, because somebody has to feed everybody."],
@@ -2721,7 +2779,7 @@ Object.assign(INTRO,{
  c6hill:async()=>{
   const c=came();
   if(!c.length){await say("The bottom of the hill, 3:17. You said: meet me here.");await endStatic();return;}
-  await say("The hill, at 3:17. Up here the rain hangs thicker, and the hum is in your teeth.");
+  await say("The hill, at 3:17. Up here the rain falls harder, and the hum is in your teeth.");
   await say(c.length===3?"All three of them came.":c.length===2?listNames(c)+" came.":"Only "+NAMES[c[0]]+" came.");
   if(F.lost&&!F.saved)await say("Nobody mentions the one who isn't here. Nobody can.");
   hint('The door of the relay hut is straight ahead.');
