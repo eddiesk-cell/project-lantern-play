@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Project Lantern</title>
-<meta name="claude:search" content="Project Lantern is an original mystery role-playing game in six chapters, drawn as dark pixel art with traced light and shadows. You walk through a school, a street, a radio repair shop, a bedroom and a radio tower, talk to three friends, collect clues, link them on a clue board and calm Echoes in turn-based encounters. Your choices lead to one of five endings. Also called a story RPG, an adventure game or a pixel art mystery game.">
+<meta name="claude:search" content="Project Lantern is an original mystery role-playing game in six chapters, drawn as dark pixel art with traced light and shadows. You walk through a school, a street, a radio repair shop, a bedroom and a radio tower, talk to three friends, collect clues, link them on a clue board and calm Echoes in turn-based encounters. You also visit a library, a ferry landing and a tunnel, solve four puzzles, and can follow a secret mission. Your choices lead to one of six endings. The game saves in three slots and has its own music. Also called a story RPG, an adventure game or a pixel art mystery game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -19,9 +19,38 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1.2%,.6%)}40%{transform:translate(1.1%,-.5%)}60%{transform:translate(-.8%,-.4%)}80%{transform:translate(.6%,.4%)}}
 #fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none}
 #chip,#mute{position:absolute;top:6px;font-size:12px;padding:3px 8px;border-radius:3px;background:rgba(5,7,12,.62);border:1px solid rgba(160,180,210,.22);color:#aab6c8}
-#chip{left:6px;pointer-events:none}
+#chip{left:6px;pointer-events:none;max-width:calc(100% - 204px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mute{right:6px}
-#notes{right:86px;display:none;color:#ffcf8a}
+#notes,#menub{position:absolute;top:6px;font-size:12px;padding:3px 8px;border-radius:3px;background:rgba(5,7,12,.62);border:1px solid rgba(160,180,210,.22);display:none;color:#ffcf8a}
+#notes{right:86px}
+#menub{right:140px}
+#loadb{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.mini{padding:5px 12px;min-height:32px;font-size:14px;border-radius:4px;border:1px solid rgba(160,180,210,.4);background:rgba(120,150,200,.08);color:#d8dde8}
+.mini:active{background:rgba(255,190,110,.2);border-color:#ffcf8a}
+#menu,#puz{overflow-y:auto;background:rgba(5,7,12,.95)}
+#slots{display:flex;flex-direction:column;gap:6px;width:min(100%,430px)}
+.slot{display:flex;gap:6px;align-items:center;padding:5px 8px;border:1px solid rgba(160,180,210,.25);border-radius:4px;font-size:13px;text-align:left}
+.slot span{flex:1;min-width:0}
+#puz-body{display:flex;flex-direction:column;align-items:center;gap:8px}
+#puz-msg{min-height:1.4em;color:#ffd9a0}
+.wheels{display:flex;gap:8px}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:3px}
+.wheel button{width:46px;height:28px;padding:0;border-radius:4px;border:1px solid rgba(160,180,210,.4);background:rgba(120,150,200,.08);color:#d8dde8}
+.digit{width:46px;height:44px;font-size:28px;line-height:44px;background:#11141d;border:1px solid #ffcf8a;border-radius:4px;color:#ffe2b8}
+.freq{font-size:26px;color:#ffe2b8;min-width:3em}
+.meter{width:min(80vw,260px);height:10px;background:#161b28;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#7fe3f0;transition:width .15s}
+.found{font-size:13px;color:#9fb0c6;min-height:1.3em}
+.pads{display:grid;grid-template-columns:repeat(4,56px);gap:8px}
+.pad{height:56px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.3);opacity:.5;transition:transform .08s,opacity .08s}
+.pad.lit{opacity:1;transform:scale(1.08);box-shadow:0 0 16px currentColor}
+.grid{display:grid;grid-template-columns:repeat(5,40px);gap:3px}
+.tile{position:relative;width:40px;height:40px;padding:0;background:#11141d;border:1px solid #2a3144;border-radius:3px}
+.tile i{position:absolute;background:#56607a}
+.tile.live i{background:#ffcf8a;box-shadow:0 0 6px #ffb040}
+.tile.end{border-color:#7fe3f0}
+.tile .n{left:16px;top:0;width:6px;height:22px}.tile .s{left:16px;bottom:0;width:6px;height:22px}.tile .e{right:0;top:16px;height:6px;width:22px}.tile .w{left:0;top:16px;height:6px;width:22px}
 #cont{display:none}
 #book{justify-content:flex-start;align-items:stretch;text-align:left;overflow-y:auto;background:rgba(5,7,12,.95);gap:4px}
 #book h3{margin:8px 0 0;font-size:13px;font-weight:600;color:#ffcf8a;letter-spacing:.05em}
@@ -77,6 +106,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="chip"></div>
   <button id="mute" type="button">Sound on</button>
   <button id="notes" type="button">Notes</button>
+  <button id="menub" type="button">Menu</button>
   <div id="hint"></div>
  </div>
  <div id="panel">
@@ -95,8 +125,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p>A mystery in six chapters</p>
   <div id="loadbar"><div id="loadfill"></div></div>
   <button id="start" class="big" type="button" disabled>Lighting the room</button>
-  <button id="cont" class="big" type="button">Continue</button>
-  <p>Tap the floor to walk. Tap a glowing marker to look or talk. Notes, top right, keeps your clues. On a phone, turn it sideways for a bigger view.</p>
+  <div class="row"><button id="cont" class="big" type="button">Continue</button><button id="loadb" class="big" type="button">Load game</button></div>
+  <p>Tap the floor to walk. Tap a glowing marker to look or talk. Notes, top right, keeps your clues, and Menu saves your game. On a phone, turn it sideways for a bigger view.</p>
  </div>
  <div id="end" class="card">
   <h2 id="endtitle">End of chapter 1</h2>
@@ -110,8 +140,23 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h3>Clues</h3><ul id="book-clues"></ul>
   <h3>Worked out</h3><ul id="book-ded"></ul>
   <h3>Friends</h3><ul id="book-friends"></ul>
+  <h3 id="book-secret-h">Secret mission</h3><ul id="book-secret"></ul>
   <p id="book-lean"></p>
   <button id="book-close" class="big" type="button">Close</button>
+ </div>
+ <div id="menu" class="card">
+  <h2>Menu</h2>
+  <p id="menu-note"></p>
+  <div id="slots"></div>
+  <div class="row"><button id="menu-music" class="mini" type="button">Music on</button><button id="menu-title" class="mini" type="button">Back to title</button></div>
+  <button id="menu-close" class="big" type="button">Close</button>
+ </div>
+ <div id="puz" class="card">
+  <h2 id="puz-title"></h2>
+  <p id="puz-text"></p>
+  <div id="puz-body"></div>
+  <p id="puz-msg"></p>
+  <div class="row"><button id="puz-hint" class="mini" type="button">Ask Glim for a hint</button><button id="puz-leave" class="mini" type="button">Leave it for now</button></div>
  </div>
 </div>
 <script>
@@ -207,6 +252,29 @@ const SCENES={
    {type:'point',pos:[304,7,26],color:[1.0,0.25,0.18],I:1.2,r0:10,R:70,size:1.5,K:2,wrap:0.2}],
   key:{type:'point',pos:[240,9,62],color:[1.0,0.7,0.36],I:5.2,r0:26,R:260,size:2.2,K:8,wrap:0.05},
   glim:{color:[0.6,0.95,1.0],I:4.2,r0:24,R:125,wrap:0.15},haze:{x:240,y:36,I:0.04}},
+ library:{art:'library',sky:{top:'#4a5578',bot:'#e0a070',hill:'#1a1620'},amb:[0.085,0.08,0.092],
+  lights:[{type:'dir',dir:[0.1,0.6,0.75],color:[0.6,0.58,0.66],I:0.3,spread:0.06,K:3},
+   {type:'point',pos:[143,74,33],color:[0.6,1.0,0.62],I:1.5,r0:12,R:85,size:1.5,K:3,wrap:0.15},
+   {type:'point',pos:[365,116,33],color:[0.6,1.0,0.62],I:1.5,r0:12,R:85,size:1.5,K:3,wrap:0.15},
+   {type:'point',pos:[240,6,58],color:[1.0,0.62,0.36],I:1.3,r0:16,R:120,size:2,K:3,wrap:0.2}],
+  key:{type:'point',pos:[240,88,80],color:[1.0,0.76,0.46],I:5.4,r0:30,R:340,size:2.5,K:8,wrap:0.05},
+  glim:{color:[0.6,0.95,1.0],I:4.2,r0:24,R:125,wrap:0.15},haze:{x:240,y:108,I:0.035}},
+ harbour:{art:'harbour',rain:1.1,sky:{top:'#0e141c',bot:'#26323f',hill:'#0c1016'},amb:[0.05,0.066,0.112],
+  lights:[{type:'dir',dir:[0.35,0.5,0.8],color:[0.45,0.58,0.85],I:0.32,spread:0.02,K:3},
+   {type:'point',pos:[77,52,34],color:[1.0,0.7,0.38],I:1.5,r0:14,R:110,size:1.5,K:3,wrap:0.15}],
+  key:{type:'point',pos:[198,36,80],color:[1.0,0.72,0.4],I:5.6,r0:28,R:300,size:2.4,K:8,wrap:0.05},
+  glim:{color:[0.6,0.95,1.0],I:4.2,r0:24,R:125,wrap:0.15},haze:{x:198,y:60,I:0.045}},
+ harbour_dusk:{art:'harbour',v:{dusk:1},sky:{top:'#39415f',bot:'#d98a5c',hill:'#1a1620'},amb:[0.11,0.1,0.125],
+  lights:[{type:'dir',dir:[-0.8,0.25,0.42],color:[1.0,0.56,0.3],I:1.05,spread:0.03,K:4},
+   {type:'dir',dir:[0.2,0.5,0.8],color:[0.45,0.5,0.7],I:0.24,spread:0.04,K:2}],
+  key:{type:'point',pos:[198,36,80],color:[1.0,0.72,0.4],I:5.6,r0:28,R:300,size:2.4,K:8,wrap:0.05},
+  glim:{color:[0.6,0.95,1.0],I:4.2,r0:24,R:125,wrap:0.15},haze:{x:198,y:60,I:0.03}},
+ tunnel:{art:'tunnel',amb:[0.042,0.047,0.066],
+  lights:[{type:'point',pos:[92,6,72],color:[1.0,0.64,0.3],I:1.9,r0:14,R:150,size:1.5,K:4,wrap:0.15},
+   {type:'point',pos:[388,6,72],color:[1.0,0.64,0.3],I:1.9,r0:14,R:150,size:1.5,K:4,wrap:0.15},
+   {type:'point',pos:[240,8,40],color:[1.0,0.3,0.2],I:0.7,r0:10,R:70,size:1.5,K:2,wrap:0.2}],
+  key:{type:'point',pos:[330,86,78],color:[1.0,0.74,0.42],I:5.0,r0:28,R:330,size:2.4,K:8,wrap:0.05},
+  glim:{color:[0.6,0.95,1.0],I:4.2,r0:24,R:125,wrap:0.15},haze:{x:330,y:106,I:0.035}},
  tower:{art:'tower',amb:[0.06,0.062,0.085],
   lights:[{type:'point',pos:[240,22,44],color:[0.55,1.0,0.6],I:2.0,r0:16,R:130,size:1.5,K:4,wrap:0.15},
    {type:'point',pos:[418,12,40],color:[1.0,0.6,0.28],I:1.6,r0:14,R:110,size:1.5,K:3,wrap:0.15},
@@ -1032,11 +1100,260 @@ function build(scene){
   box(231,91,249,101,80,5,(u,v)=>{K=0.9;return P.pole;},(u,v,w,h)=>{if(u<2||u>=w-2||v>=h-1){K=1;return P.pole;}E=[5,1.3,0.9];EL=true;return P.mailRed;},{noHf:1});
  }
 
+ // ====================== the school library ======================
+ function library(){
+  const rect=(x0,z0,w,h,c,k,e)=>{for(let z=z0;z<z0+h;z++)for(let x=x0;x<x0+w;x++)wallPx(x,z,c,k,e);};
+  cur=1;
+  // back wall: wood panelling
+  for(let z=0;z<WALL;z++)for(let x=0;x<W;x++){
+   let c=P.shelf,k=0.62+0.1*vnoise(x/3,z/19)+0.04*hash2(x,z);const m=x%26;
+   if(z<5){c=P.shelfDark;k=z===4?1.5:1;}
+   else if(z>=80){c=P.shelfDark;k=z===80?1.6:(0.9+0.2*hash2(x>>3,z));}
+   else if(m===0){c=P.shelfDark;k=1;}
+   else if(m===1)k*=1.2;
+   wallPx(x,z,c,k);
+  }
+  // tall window, late sun
+  cur=2;
+  for(let z=30;z<86;z++)for(let x=212;x<268;x++){
+   const u=x-212,v=z-30,arch=v>38?Math.hypot(u-27.5,v-38):0;
+   if(arch>18)continue;
+   if(u<3||u>=53||v<3||arch>15.5||Math.abs(u-27.5)<1.2||v===22||v===23||v===38){wallPx(x,z,P.frame,(u<3||v<3)?0.75:0.6);continue;}
+   const s=mix(P.skyBot,P.skyTop,clamp(v/50,0,1));let em=1.5;
+   if(v<12+3*Math.sin(x*0.3)){wallPx(x,z,[0.02,0.02,0.03],1,[P.hill[0]*0.8,P.hill[1]*0.8,P.hill[2]*0.8]);continue;}
+   wallPx(x,z,[0.02,0.02,0.03],1,[s[0]*em,s[1]*em,s[2]*em]);
+  }
+  rect(138,56,50,10,P.signBg,1);wallText("QUIET",149,64,1,P.signInk,1);
+  rect(292,56,50,10,P.signBg,1);wallText("PLEASE",297,64,1,P.signInk,1);
+  // floor: parquet with a long runner
+  cur=3;
+  for(let y=0;y<DEPTH;y++)for(let x=0;x<W;x++){
+   const row=(y/7)|0,off=(row%2)*17,px=(x+off)%34,id=((x+off)/34)|0;let c,k;GL=0.12;E=null;
+   if(px===0||y%7===0){c=P.floorGap;k=0.9;GL=0;}
+   else{const h=hash2(id,row);c=h<0.34?P.floorA:h<0.67?P.floorB:P.floorC;k=0.74+0.1*h+0.05*hash2(x,y);}
+   if(x>=198&&x<282&&y>=18){const u=x-198,e=Math.min(u,83-u,y-18);GL=0;
+    if(e<2){c=P.rugB;k=0.8;}else if(e<4){c=P.rugD;k=0.9;}
+    else{c=P.rugC;k=0.8+0.08*hash2(x>>1,y>>1);if(((u+y)%16===0||(u-y+800)%16===0)&&e>6){c=P.rugB;k=0.62;}}}
+   K=k;put(x,WALL+y,c,x+0.5,y+0.5,0,0,0,1);
+  }
+  GL=0;
+  // book fronts for every case
+  const books=(seed)=>(u,v,w,h)=>{
+   if(u<3||u>=w-3||v<3||v>=h-2){K=0.95;return P.shelf;}
+   const sv=(v-3)%13,row=((v-3)/13)|0;
+   if(sv>=11){K=sv===12?1.25:0.9;return P.shelfHi;}
+   const seg=(u/3)|0,hh=hash2(seg+seed*31,row*7+seed),gap=1+((hash2(seg*5+seed,row+3)*4)|0);
+   if(hh<0.07||sv>10-gap+1&&sv>7){if(hh<0.07||sv>10-gap){K=0.55;return P.shelfDark;}}
+   K=(u%3===0)?0.62:(u%3===1?1.0:0.85);if(sv===2||sv===6&&hh>0.6)K*=1.3;
+   return P.books[(hh*7)|0];};
+  const caseTop=(u,v)=>{K=0.8+0.06*hash2(u>>2,v);return P.shelfHi;};
+  box(16,0,196,13,0,72,caseTop,books(1));
+  box(284,0,464,13,0,72,caseTop,books(2));
+  // card catalogue under the window
+  box(206,0,274,12,0,29,(u,v,w,d)=>{K=(v===d-1)?1.15:0.95;return P.deskTop;},(u,v,w,h)=>{
+   if(u<2||u>=w-2||v<2||v>=h-2){K=0.8;return P.deskFront;}const su=(u-2)%11,sv=(v-2)%6;
+   if(su===0||sv===0){K=0.55;return P.deskDark;}
+   if(su>=4&&su<8&&sv===3){K=1.25;return P.knob;}
+   if(su>=3&&su<9&&sv===4){K=0.9;return P.paper;}
+   K=0.95+0.06*hash2(u>>3,v>>2);return P.deskFront;});
+  // two low rows of shelves
+  box(300,34,402,47,0,38,caseTop,books(3));
+  box(58,122,172,135,0,38,caseTop,books(4));
+  // reading tables with green lamps
+  const table=(x0,y0,x1,y1,bx)=>{
+   box(x0,y0,x1,y1,0,20,(u,v,w,d)=>{K=0.9+0.08*vnoise(u/9,v/3);if(v===d-1||v===0)K*=1.15;
+     if(u>=bx&&u<bx+22&&v>=8&&v<22){const q=u-bx;if(q===10||q===11){K=0.6;return P.paperB;}K=(v%3===1&&q>1&&q<20)?0.72:1;return P.paper;}
+     return P.deskTop;},
+    (u,v,w,h)=>{if(v>=h-3){K=1.05;return P.deskTopB;}if(u<4||u>=w-4){K=0.8;return P.deskFront;}return null;});
+   const lx=x0+((x1-x0)>>1)+14,ly=y0+10;
+   box(lx-2,ly,lx+2,ly+3,20,9,()=>P.knob,(u,v)=>{K=u===1?1.4:0.9;return P.knob;},{noHf:1});
+   box(lx-8,ly-2,lx+8,ly+5,29,5,(u,v)=>{K=1.1;return P.leafA;},(u,v,w,h)=>{if(v<1){E=[1.6,1.5,0.9];EL=true;return P.lampShade;}K=(u<2||u>=w-2)?0.8:1.15;E=[0.05,0.22,0.1];return P.leafA;},{noHf:1});
+  };
+  table(70,62,188,92,20);table(290,104,412,134,70);
+  // stools
+  const stool=(x,y)=>box(x-7,y-5,x+7,y+5,0,11,(u,v,w,d)=>{const e=Math.min(u,w-1-u)+Math.min(v,d-1-v);if(e<2)return null;K=0.95+0.1*hash2(u>>1,v>>1);return P.chairHi;},(u,v,w,h)=>{if(v>=h-3)return P.chair;if(u<3||u>=w-3)return P.deskLeg;return null;});
+  stool(100,104);stool(160,104);stool(320,96);
+  // the archive cabinet, locked
+  box(418,58,462,82,0,54,(u,v)=>{K=0.85+0.05*hash2(u>>2,v>>1);return P.steel;},(u,v,w,h)=>{
+   if(u<2||u>=w-2||v<2||v>=h-2){K=0.75;return P.steelDk;}
+   if(u===(w>>1)||u===(w>>1)-1){K=0.5;return P.steelDk;}
+   if(v>=38&&v<46&&u>=8&&u<w-8){K=1;return (v===41||v===42)&&u>=12&&u<w-12?P.clockInk:P.paper;}
+   if(v>=22&&v<30&&u>=(w>>1)+3&&u<(w>>1)+11){const d=Math.hypot(u-(w>>1)-7,v-26);if(d<4){if(d<1.2){K=0.5;return P.pole;}K=1.25;E=[0.12,0.1,0.04];return P.knob;}}
+   if(v%9===0){K=0.8;return P.steelDk;}
+   K=0.95+0.05*hash2(u>>2,v>>2);return P.steel;});
+  // the front desk
+  box(22,150,112,170,0,23,(u,v,w,d)=>{K=0.92+0.06*vnoise(u/8,v/3);if(v===0||v===d-1)K*=1.15;
+    if(u>=10&&u<26&&v>=5&&v<15){K=(v%3===1)?0.75:1;return P.paper;}
+    if(u>=60&&u<74&&v>=4&&v<14){const d2=Math.hypot(u-67,(v-9)*1.2);if(d2<5){K=d2<1.5?0.6:1.2;return P.mailRed;}}
+    return P.deskTop;},
+   (u,v,w,h)=>{if(v>=h-3){K=1.05;return P.deskTopB;}if(u<2||u>=w-2){K=0.75;return P.deskFront;}const m=u%22;if(m===0){K=0.6;return P.deskDark;}K=0.9+0.06*hash2(u>>3,v>>2);return P.deskFront;});
+  // returns trolley
+  box(190,136,224,152,0,17,(u,v,w,d)=>{if(v>=3&&v<d-3&&u>=3&&u<w-3){const s=(u/4)|0;K=(u%4===0)?0.6:1;return P.books[(hash2(s,5)*7)|0];}K=0.9;return P.metal;},(u,v,w,h)=>{if(v>=h-3){K=1.1;return P.metal;}if(u<2||u>=w-2){K=0.9;return P.deskLeg;}if(v<3&&(u<6||u>=w-6)){K=0.5;return P.pole;}return null;});
+  // hanging lamp
+  cur++;
+  for(let sy=0;sy<WALL+88-86;sy++){K=1;E=null;GL=0;put(240,sy,P.wire,240.5,88,WALL+88-sy,0,1,0);}
+  box(229,83,251,93,81,5,(u,v)=>{K=0.9;return P.pole;},(u,v,w,h)=>{if(u<2||u>=w-2||v>=h-1){K=1;return P.leafB;}E=[5,3.6,1.9];EL=true;return P.lampShade;},{noHf:1});
+ }
+ // ====================== the ferry landing ======================
+ function harbour(){
+  const rect=(x0,z0,w,h,c,k,e)=>{for(let z=z0;z<z0+h;z++)for(let x=x0;x<x0+w;x++)wallPx(x,z,c,k,e);};
+  const dusk=!!V.dusk,HZ=36;
+  cur=1;
+  // sea and sky
+  for(let z=0;z<WALL;z++)for(let x=0;x<W;x++){
+   let e;
+   if(z<HZ){
+    const t=z/HZ,far=mix(dusk?[0.1,0.09,0.12]:[0.016,0.028,0.05],dusk?[0.55,0.3,0.2]:[0.045,0.07,0.12],t*t);
+    const cx=dusk?286:445,wd=3+(1-t)*26,d=Math.abs(x-cx+6*Math.sin(z*0.9+x*0.05));
+    let g=0;if(d<wd&&hash2(x>>1,z*3)<(0.5-0.3*d/wd)*(0.5+t*0.6))g=1;
+    const wave=(hash2((x+z*5)>>2,z)<0.1)?0.35:0;
+    const gl=dusk?[1.5,0.7,0.3]:[0.5,0.62,0.8];
+    e=[far[0]*(1+wave)+gl[0]*g*0.5,far[1]*(1+wave)+gl[1]*g*0.5,far[2]*(1+wave)+gl[2]*g*0.5];
+   }else{
+    const s=mix(P.skyBot,P.skyTop,clamp((z-HZ)/50,0,1)),em=dusk?1.1:0.55;e=[s[0]*em,s[1]*em,s[2]*em];
+    if(dusk){const d=Math.hypot(x-286,(z-HZ)*1.1);if(d<9)e=[3.2,1.7,0.6];else if(d<26){const a=(1-(d-9)/17)*0.8;e=[e[0]+1.6*a,e[1]+0.7*a,e[2]+0.2*a];}
+     const cl=vnoise(x/38,z/6+3);if(z>HZ+16&&cl>0.62)e=[e[0]*0.6+0.25,e[1]*0.55+0.1,e[2]*0.6+0.1];}
+    else{if(hash2(x*7+3,z*13+1)<0.01)e=[0.9,0.95,1.1];const cl=vnoise(x/44,z/7+1);if(cl>0.6)e=[e[0]*0.55,e[1]*0.55,e[2]*0.6];}
+    // breakwater and its light
+    if(x>300&&z<HZ+3+((x>420)?1:0))e=dusk?[0.05,0.035,0.05]:[0.008,0.01,0.016];
+    if(x>=444&&x<447&&z<HZ+15)e=dusk?[0.07,0.05,0.06]:[0.012,0.014,0.02];
+    if(x>=443&&x<448&&z>=HZ+15&&z<HZ+18)e=dusk?[1.4,1.0,0.5]:[2.4,2.0,1.2];
+   }
+   wallPx(x,z,[0.02,0.02,0.03],1,e);
+  }
+  // railing along the edge of the quay, open at the gangway
+  cur=2;
+  for(let x=0;x<W;x++){if(x>=218&&x<262)continue;
+   for(const z of [12,13,24,25])wallPx(x,z,P.steelDk,(z&1)?1.3:0.8);
+   if(x%30<2)for(let z=0;z<27;z++)wallPx(x,z,P.steel,x%30===0?1.3:0.8);}
+  for(const x of [215,216,217,262,263,264])for(let z=0;z<36;z++)wallPx(x,z,P.steel,x===216||x===263?1.4:0.85);
+  for(let x=218;x<262;x++){const sag=Math.round(22-6*Math.sin((x-218)/44*Math.PI));wallPx(x,sag,P.rust,1.3);if(x%3===0)wallPx(x,sag-1,P.rust,0.8);}
+  rect(128,36,82,12,P.signBg,1);wallText("FERRY LANDING",133,45,1,P.signInk,1);for(const x of [130,207])for(let z=26;z<36;z++)wallPx(x,z,P.steelDk,1);
+  // the quay
+  cur=3;
+  for(let y=0;y<DEPTH;y++)for(let x=0;x<W;x++){
+   let c,k;GL=0;E=null;
+   const gx=(x+((y/22|0)%2)*20)%40,gy=y%22;
+   if(y<6){c=(x%48===0||y===5)?P.slabGap:P.curb;k=0.8+0.1*hash2(x>>2,y);}
+   else if(x>=222&&x<258&&y<34){const u=x-222;c=(u%9===0)?P.boxIn:P.bench;k=0.75+0.12*hash2(u/9|0,y>>3)+0.05*hash2(x,y);if(y===33)k*=0.6;}
+   else{c=(gx===0||gy===0)?P.slabGap:(hash2((x+((y/22|0)%2)*20)/40|0,y/22|0)<0.5?P.slab:P.slabB);k=0.72+0.16*hash2(x>>1,y>>1);
+    const pn=vnoise(x/23,y/10+4);if(!dusk&&pn>0.6){GL=0.75;k*=0.66;}else if(!dusk)GL=0.25;else if(pn>0.72){GL=0.4;k*=0.8;}}
+   K=k;put(x,WALL+y,c,x+0.5,y+0.5,0,0,0,1);
+  }
+  GL=0;
+  // coiled rope
+  for(let a=0;a<60;a+=0.05){const r=3+a*0.17,x=Math.round(168+Math.cos(a)*r),y=Math.round(96+Math.sin(a)*r*0.55);if(r>13)break;K=0.8+0.3*hash2(x,y);E=null;put(x,WALL+y,P.bagHi,x+0.5,y+0.5,0.6,0,0,1);}
+  // the ticket booth
+  box(34,10,120,48,0,62,(u,v,w,d)=>{K=(u%6===0)?0.6:(0.8+0.1*hash2(u>>1,v>>2));if(v>=d-2)K*=1.25;return P.shutterDk;},(u,v,w,h)=>{
+   if(v>=52){if(v===52||v===h-1||u<1||u>=w-1){K=0.7;return P.shutterDk;}return P.signBg;}
+   if(u<3||u>=w-3){K=0.7;return P.doorW;}
+   if(u>=12&&u<52&&v>=24&&v<48){if(u<14||u>=50||v<26||v>=46){K=1.15;return P.frame;}
+    if(dusk){K=0.5+0.2*hash2(u>>2,v>>2);return P.photo;}E=[0.9,0.62,0.3];if((u===30||u===31)){E=null;K=1;return P.frame;}return P.lampShade;}
+   if(u>=10&&u<54&&v>=20&&v<24){K=v===23?1.3:0.9;return P.deskTop;}
+   if(u>=60&&u<78&&v>=22&&v<46){if(u===60||u===77||v===22||v===45){K=0.7;return P.deskDark;}K=((v%4)===1&&u>62&&u<75)?0.7:1;return P.paper;}
+   K=((u%7)===0?0.62:0.86)+0.08*hash2(u/7|0,v>>3);return P.doorW;});
+  // lamp post
+  box(196,30,201,35,0,82,()=>P.pole,(u,v)=>{K=u===2?1.5:(u<2?1.0:0.7);if(v<6)K*=1.3;return P.pole;});
+  box(188,28,209,37,82,6,(u,v)=>{K=0.9;return P.pole;},(u,v,w,h)=>{if(u<2||u>=w-2||v>=h-2){K=1;return P.pole;}E=dusk?[1.1,0.8,0.4]:[5,3.5,1.7];EL=true;return P.lampShade;},{noHf:1});
+  // the bell frame, with no bell in it
+  for(const px of [318,352])box(px,20,px+4,24,0,54,()=>P.bench,(u,v)=>{K=u===1?1.3:(u===0?1:0.7);return P.bench;});
+  box(314,20,360,24,54,5,(u,v)=>{K=1.1;return P.benchHi;},(u,v)=>{K=v<1?0.7:1;return P.bench;},{noHf:1});
+  box(336,21,338,23,36,18,()=>P.bagHi,(u,v)=>{K=(v%3===0)?0.7:1.1;return P.bagHi;},{noHf:1});
+  box(333,21,341,23,52,2,()=>P.steelDk,()=>{K=1.2;return P.steel;},{noHf:1});
+  // bollards
+  for(const bx of [150,290,404,462])box(bx-6,8,bx+6,17,0,11,(u,v,w,d)=>{const e=Math.min(u,w-1-u)+Math.min(v,d-1-v);if(e<2)return null;K=1.1;return P.steel;},(u,v,w,h)=>{if(v>=h-3){K=u<3?1.3:1;return P.steel;}if(u<2||u>=w-2)return null;K=u===3?1.2:0.8;return P.steelDk;});
+  // bench, facing the water
+  box(246,72,312,84,0,12,(u,v,w,d)=>{K=(v%4===3)?0.6:(0.92+0.08*hash2(u>>3,v>>2));return P.bench;},(u,v,w,h)=>{if(v>=h-3){K=1.1;return P.benchHi;}if(u<4||u>=w-4){K=0.85;return P.pole;}return null;});
+  // crates
+  box(392,58,430,84,0,22,(u,v,w,d)=>{K=(u%13===0||v===0||v===d-1)?0.7:(0.9+0.1*hash2(u>>2,v>>1));return P.box;},(u,v,w,h)=>{if(u<2||u>=w-2||v<2||v>=h-2){K=0.85;return P.boxDk;}K=(u%13===0)?0.6:(0.8+0.1*hash2(u>>2,v>>2));return P.box;});
+  box(400,62,424,80,22,15,(u,v,w,d)=>{K=(v===0||v===d-1)?0.7:(0.95+0.08*hash2(u>>2,v>>1));return P.box;},(u,v,w,h)=>{if(u<2||u>=w-2||v<2||v>=h-2){K=0.85;return P.boxDk;}K=0.85;return P.box;},{noHf:1});
+  // an upturned rowing boat
+  box(56,122,152,148,0,15,(u,v,w,d)=>{const cx=(u-w/2)/(w/2),cy=(v-d/2)/(d/2);if(cx*cx*cx*cx+cy*cy>1)return null;K=(Math.abs(v-(d>>1))<1)?0.55:(0.8+0.25*(1-Math.abs(cy))+0.06*hash2(u>>3,v));if(v%5===2)K*=0.82;return P.doorW;},
+   (u,v,w,h)=>{const cx=(u-w/2)/(w/2);if(Math.abs(cx)>0.93)return null;K=(v%5===2?0.6:0.78)*(0.7+0.3*v/h);return P.doorW;});
+ }
+ // ====================== the service tunnel under the hill ======================
+ function tunnel(){
+  const rect=(x0,z0,w,h,c,k,e)=>{for(let z=z0;z<z0+h;z++)for(let x=x0;x<x0+w;x++)wallPx(x,z,c,k,e);};
+  cur=1;
+  // brick wall under a concrete vault
+  for(let z=0;z<WALL;z++)for(let x=0;x<W;x++){
+   let c,k;
+   if(z>=66){c=P.concreteDk;k=(0.8-0.5*(z-66)/26)*(0.9+0.15*vnoise(x/21,z/5));if(z===66)k=1.2;if(x%96===0)k*=0.6;}
+   else{const row=(z/5)|0,bx=(x+(row%2)*9)%18;if(z%5===0||bx===0){c=P.mortar;k=0.8;}else{const h=hash2((x+(row%2)*9)/18|0,row);c=h<0.5?P.brick:P.brickDk;k=0.7+0.25*h+0.05*hash2(x,z);}
+    const damp=vnoise(x/30,z/14+2);if(damp>0.62)k*=0.62;if(z<4){c=P.concreteDk;k=0.7;}}
+   wallPx(x,z,c,k);
+  }
+  // cables and a pipe
+  cur=2;
+  for(let x=0;x<W;x++){
+   for(let q=0;q<3;q++){const z=60-q*4+Math.round(1.5*Math.sin(x*0.02+q*2));wallPx(x,z,P.wire,q===1?2.6:1.9);wallPx(x,z-1,P.wire,1.0);wallPx(x,z-2,P.wire,0.6);}
+   if(x%64===20)for(let z=46;z<64;z++)wallPx(x,z,P.steelDk,z===63?1.4:1);
+   for(let z=18;z<24;z++)wallPx(x,z,P.rust,(z===22?1.35:z===18?0.55:0.9)*((x%70)<3?1.35:1));
+  }
+  // bulkhead lamps
+  for(const lx of [92,388]){rect(lx-7,70,14,9,P.steelDk,1);for(let z=71;z<78;z++)for(let x=lx-6;x<lx+6;x++){if((x+lx)%4===0){wallPx(x,z,P.steelDk,1.2);continue;}K=1;E=[4.2,2.6,1.0];EL=true;GL=0;put(x,WALL-1-z,P.lampShade,x+0.5,0.01,z+0.5,0,1,0);}}
+  // fuse cabinet, lever, sign
+  cur=3;
+  rect(206,14,68,50,P.steelDk,1);rect(208,16,64,46,P.steel,0.9);
+  for(let r=0;r<4;r++)for(let q=0;q<6;q++){const x=214+q*9,z=22+r*9,h=hash2(q*5+2,r*3+9);rect(x,z,6,6,P.steelDk,0.7);rect(x+1,z+1,4,4,P.chairDk,0.8,h<0.25?[0.25,1.4,0.45]:h<0.6?[1.8,0.28,0.18]:null);}
+  rect(208,58,64,4,P.lampShade,0.9);for(let x=208;x<272;x++)if(((x>>2)&1))for(let z=58;z<62;z++)wallPx(x,z,P.clockInk,1);
+  rect(282,24,6,26,P.steelDk,1);rect(279,44,12,7,P.mailRed,1.1);rect(283,26,4,18,P.metal,1.2);
+  rect(196,70,88,11,P.signBg,1);wallText("HARBOUR LINE",204,78,1,P.signInk,1);
+  // sealed door to the quay
+  for(let z=0;z<58;z++)for(let x=404;x<446;x++){const u=x-404;let c=P.rust,k=0.75+0.2*vnoise(u/5,z/7)+0.05*hash2(x,z);
+   if(u<2||u>=40||z>=56){c=P.steelDk;k=0.9;}else if((u===6||u===35)&&z%9===4){c=P.metal;k=1.3;}
+   else{const d=Math.hypot(u-21,z-30);if(d<9&&d>6.5){c=P.steel;k=1.2;}else if(d<1.8){c=P.metal;k=1.3;}else if(d<7&&(Math.abs(u-21)<1||Math.abs(z-30)<1)){c=P.steel;k=1;}}
+   wallPx(x,z,c,k);}
+  rect(410,60,30,9,P.paper,0.9);wallText("TO QUAY",412,67,1,P.clockInk,1);
+  // ladder up to the hatch
+  for(let z=0;z<92;z++){for(const x of [29,30,43,44])wallPx(x,z,P.steel,(x&1)?0.8:1.2);if(z%8===3)for(let x=31;x<43;x++){wallPx(x,z,P.metal,1.1);wallPx(x,z-1,P.steelDk,0.8);}}
+  // floor: concrete, a drain down the middle, puddles
+  cur=4;
+  for(let y=0;y<DEPTH;y++)for(let x=0;x<W;x++){
+   let c=P.concrete,k=0.6+0.14*vnoise(x/17,y/7)+0.06*hash2(x,y);GL=0.1;E=null;
+   if(y>=84&&y<93){c=P.concreteDk;k=(y===84||y===92)?0.9:0.42;GL=(y>85&&y<92)?0.9:0;if((x%40)<2&&y>85&&y<92){c=P.steelDk;k=1;GL=0;}}
+   else if(x%80===0||y%44===0){c=P.concreteDk;k=0.7;GL=0;}
+   else{const pn=vnoise(x/27,y/11+7);if(pn>0.66){GL=0.85;k*=0.6;}}
+   K=k;put(x,WALL+y,c,x+0.5,y+0.5,0,0,0,1);
+  }
+  GL=0;cur=5;
+  const cable=(x0,y0,x1,y1,amp)=>{const n=Math.round(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++){const t=i/n,x=Math.round(x0+(x1-x0)*t+Math.sin(t*9)*amp),y=Math.round(y0+(y1-y0)*t+Math.cos(t*7)*amp*0.5);if(y<0||y>=DEPTH||x<0||x>=W)continue;K=1.9;E=null;put(x,WALL+y,P.wire,x+0.5,y+0.5,0.5,0,0,1);K=1.1;put(x,WALL+y+1,P.wire,x+0.5,y+1.5,0.3,0,0,1);}};
+  cable(240,2,334,100,6);cable(270,2,440,40,4);
+  // the workbench, a flask, a pad of notepaper
+  box(74,34,170,56,0,24,(u,v,w,d)=>{K=0.88+0.08*vnoise(u/8,v/3);if(v===0||v===d-1)K*=1.15;
+    if(u>=14&&u<30&&v>=5&&v<17){K=(v%3===1&&u>15&&u<28)?0.72:1;return P.paper;}
+    if(u>=34&&u<44&&v>=9&&v<11){K=1;return P.signBg;}
+    return P.deskTopB;},
+   (u,v,w,h)=>{if(v>=h-3){K=1.05;return P.deskTop;}if(u<4||u>=w-4){K=0.8;return P.deskFront;}if(v<5&&u>8&&u<w-8){K=0.6;return P.deskDark;}return null;});
+  box(134,40,142,47,24,13,(u,v)=>{K=1.2;return P.metal;},(u,v,w,h)=>{if(v>=h-3){K=1.1;return P.mailRed;}K=u===2?1.4:(u<2?1:0.75);return P.metal;},{noHf:1});
+  // a chair, with a cardigan over the back
+  box(110,62,128,76,0,13,(u,v,w,d)=>{K=0.95+0.08*hash2(u>>1,v>>1);return P.chairHi;},(u,v,w,h)=>{if(v>=h-3)return P.chair;if(u<3||u>=w-3)return P.deskLeg;return null;});
+  box(110,74,128,77,13,17,(u,v)=>{K=1.1;return P.nCardi;},(u,v,w,h)=>{K=(0.85+0.2*hash2(u>>1,v>>2))*(u<2||u>=w-2?0.8:1);if(v<3&&(u%5===0))return null;return P.nCardi;},{noHf:1});
+  // the crate, lid off, and what is in it
+  box(300,100,372,140,0,30,(u,v,w,d)=>{
+    if(u<4||u>=w-4||v<4||v>=d-4){K=(u%12===0)?0.7:(0.95+0.08*hash2(u>>2,v>>1));return P.box;}
+    const dx=u-w/2,dy=(v-d/2)*1.25,r=Math.hypot(dx,dy);
+    if(r<15){if(r<2.2){K=0.6;return P.steelDk;}if(r>12.5){K=1.5;E=[0.1,0.07,0.02];return P.knob;}K=0.8+0.5*Math.max(0,(-dx-dy)/20)+0.1*hash2(u>>1,v>>1);E=[0.05,0.035,0.01];return P.knob;}
+    K=0.6+0.5*hash2(u,v>>1);return hash2(u>>1,v)<0.5?P.bagHi:P.lampShade;},
+   (u,v,w,h)=>{if(u<3||u>=w-3||v<3||v>=h-3){K=0.85;return P.boxDk;}if(u%12===0){K=0.6;return P.boxDk;}if(v>=11&&v<19&&u>=18&&u<w-18){K=0.55;return ((u>>2)+(v>>2))%2?P.boxDk:P.box;}K=0.8+0.1*hash2(u/12|0,v>>2);return P.box;});
+  // the crate's lid, leaning
+  box(380,112,430,118,0,26,(u,v)=>{K=1;return P.boxDk;},(u,v,w,h)=>{if(u<2||u>=w-2||v<2||v>=h-2){K=0.85;return P.boxDk;}K=(u%12===0)?0.6:(0.82+0.1*hash2(u/12|0,v>>2));return P.box;});
+  // cable drum
+  box(400,150,438,172,0,22,(u,v,w,d)=>{const e=Math.min(u,w-1-u,v,d-1-v);if(e<1&&(u+v)%2)return null;K=(u%8===0)?0.7:(0.9+0.12*hash2(u>>2,v>>1));return P.box;},(u,v,w,h)=>{if(u<3||u>=w-3){K=0.8+0.1*hash2(u,v>>2);return P.boxDk;}K=(v%3===0)?0.45:0.7;return P.wire;});
+  // the work lamp
+  cur++;
+  for(let sy=0;sy<WALL+84-84;sy++){K=1;E=null;GL=0;put(330,sy,P.wire,330.5,84,WALL+84-sy,0,1,0);}
+  box(322,80,338,89,79,5,(u,v)=>{K=0.9;return P.pole;},(u,v,w,h)=>{if(u<2||u>=w-2||v>=h-1){K=1;return P.pole;}E=[5,3.3,1.5];EL=true;return P.lampShade;},{noHf:1});
+ }
+
  {const art=sc.art||scene,ART={bedroom:bedroom,street:street};
   if(typeof classroom==='function')ART.classroom=classroom;
   if(typeof shop==='function')ART.shop=shop;
   if(typeof hill==='function')ART.hill=hill;
   if(typeof tower==='function')ART.tower=tower;
+  if(typeof library==='function')ART.library=library;
+  if(typeof harbour==='function')ART.harbour=harbour;
+  if(typeof tunnel==='function')ART.tunnel=tunnel;
   ART[art]();}
  if(G.win&&!G.wins.length)G.wins.push({x0:G.win.x0,x1:G.win.x1,z0:G.win.z0,z1:G.win.z1,mx:[239.5],mz:[54]});
  return G;
@@ -1269,7 +1586,9 @@ function makeChars(P){
   dad:{f:mk({adult:1,crop:1,tash:1,apron:1,plain:1},lg(P.hair,P.skin,P.nWhite,P.nBrown))},
   teacher:{f:mk({adult:1,crop:1,glasses:1,tie:1,plain:1},lg(P.nHairD,P.nSkinA,P.nWhite,P.nGrey))},
   mom:{f:mk({adult:1,bob:1,plain:1},lg(P.nHairA,P.skin,P.nCardi,P.nSlate))},
-  grandpa:{f:mk({adult:1,crop:1,glasses:1,tash:1,plain:1},lg(P.nHairD,P.skin,P.nVest,P.nGrey))}
+  grandpa:{f:mk({adult:1,crop:1,glasses:1,tash:1,plain:1},lg(P.nHairD,P.skin,P.nVest,P.nGrey))},
+  libr:{f:mk({adult:1,long:1,glasses:1,plain:1},lg(P.nHairC,P.nSkinB,P.nTeal,P.nSkirt))},
+  aunt:{f:mk({adult:1,bob:1,plain:1},lg(P.nHairB,P.nSkinA,P.nWhite,P.nBrown))}
  };
  return {hero:{f:[makeSprite(HERO,leg),makeSprite(legShift(HERO,true),leg),makeSprite(legShift(HERO,false),leg)],b:[makeSprite(B,leg),makeSprite(legShift(B,true),leg),makeSprite(legShift(B,false),leg)]},
   echo:makeSprite(ECHO,{x:{c:[0.012,0.014,0.02]},o:{c:[0.5,0.6,0.6],e:[1.1,1.5,1.6]}}),npc:npc};
@@ -1438,6 +1757,7 @@ function audioInit(){
   rainSnd(rainV);
   for(const f of [55,110.7,165.2]){const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.value=f<60?0.5:0.18;o.connect(g);g.connect(humG);o.start();}
  }catch(e){AC=null;}
+ musicInit();if(MU.want){const m=MU.want;MU.mood='';music(m);}
 }
 function rainSnd(v){rainV=v;if(AC&&rainG)rainG.gain.linearRampToValueAtTime(v,AC.currentTime+0.8);}
 function hum(v){if(AC)humG.gain.linearRampToValueAtTime(v,AC.currentTime+0.6);}
@@ -1467,6 +1787,102 @@ const sfx={
  pa:()=>{tone(659,0.5,'sine',0.1);tone(523,0.7,'sine',0.1,0,0.35);noise(0.3,0.03,2600,0.1);},
  bell:()=>{for(let i=0;i<14;i++)tone(1568,0.07,'square',0.035,0,i*0.07);}
 };
+
+// ---------- music: an original score, played by the page itself (no files) ----------
+// Slow strings, a ticking pulse, low drums and brass swells, built from oscillators.
+const MU={on:true,bus:null,send:null,layer:null,mood:'',want:'',cur:null,next:0,bar:0,timer:null,log:null};
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+function musicInit(){
+ if(!AC||MU.bus)return;
+ try{
+  MU.bus=AC.createGain();MU.bus.gain.value=MU.on?0.85:0;
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=5;comp.attack.value=0.02;comp.release.value=0.4;
+  MU.bus.connect(comp);comp.connect(master);
+  // a hall, made from decaying noise
+  const len=Math.floor(AC.sampleRate*3),ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const a=ir.getChannelData(c);let l=0;for(let i=0;i<len;i++){const t=i/len;l=l*0.5+(Math.random()*2-1)*0.5;a[i]=l*Math.pow(1-t,2.8)*(i<300?i/300:1);}}
+  const conv=AC.createConvolver();conv.buffer=ir;MU.send=AC.createGain();MU.send.gain.value=0.3;MU.send.connect(conv);conv.connect(MU.bus);
+  MU.timer=setInterval(musicTick,170);
+ }catch(e){MU.bus=null;}
+}
+function mEnv(g,t,a,h,r,v,w){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.exponentialRampToValueAtTime(0.0001,t+a+h+r);if(MU.log)MU.log.push([t,t+a+h+r,v*(w||1)]);}
+function mOsc(type,hz,det,t,end,dest){const o=AC.createOscillator();o.type=type;o.frequency.value=hz;if(det)o.detune.value=det;o.connect(dest);o.start(t);o.stop(end+0.1);return o;}
+function mPad(L,notes,t,d,v,bright){ // strings: two detuned saws a note, through a filter that opens and closes
+ const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.Q.value=0.7;
+ f.frequency.setValueAtTime(240,t);f.frequency.linearRampToValueAtTime(bright||850,t+d*0.55);f.frequency.linearRampToValueAtTime(300,t+d*1.25);
+ mEnv(g,t,d*0.45,d*0.25,d*0.55,v,notes.length);f.connect(g);g.connect(L);
+ for(const n of notes){const hz=NOTE(n);mOsc('sawtooth',hz,-7,t,t+d*1.3,f);mOsc('sawtooth',hz,6,t,t+d*1.3,f);}
+}
+function mBass(L,n,t,d,v){const g=AC.createGain();mEnv(g,t,0.09,d*0.45,d*0.5,v,1.2);g.connect(L);mOsc('sine',NOTE(n),0,t,t+d+0.2,g);const g2=AC.createGain();g2.gain.value=0.22;g2.connect(g);mOsc('triangle',NOTE(n+12),0,t,t+d+0.2,g2);}
+function mPluck(L,n,t,v,len){ // the ticking strings
+ const d=len||0.2,f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(280,t+d);
+ mEnv(g,t,0.012,0.02,d,v,1.2);f.connect(g);g.connect(L);const hz=NOTE(n);mOsc('sawtooth',hz,-5,t,t+d+0.1,f);mOsc('sawtooth',hz,5,t,t+d+0.1,f);
+}
+function mKeys(L,n,t,v){ // a felt piano: a few sines with a long tail
+ const g=AC.createGain(),hz=NOTE(n);mEnv(g,t,0.008,0.03,2.5,v,1.4);g.connect(L);
+ mOsc('sine',hz,0,t,t+2.7,g);const g2=AC.createGain();g2.gain.value=0.3;g2.connect(g);mOsc('sine',hz*2,3,t,t+2.7,g2);const g3=AC.createGain();g3.gain.value=0.09;g3.connect(g);mOsc('triangle',hz*3,0,t,t+1.2,g3);
+}
+function mHorn(L,notes,t,d,v){ // a brass swell
+ const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.Q.value=1.1;f.frequency.setValueAtTime(200,t);f.frequency.linearRampToValueAtTime(1000,t+d*0.75);f.frequency.linearRampToValueAtTime(240,t+d*1.1);
+ mEnv(g,t,d*0.72,d*0.05,d*0.35,v,notes.length*1.2);f.connect(g);g.connect(L);
+ for(const n of notes){const hz=NOTE(n);mOsc('sawtooth',hz,0,t,t+d*1.15,f);mOsc('square',hz,4,t,t+d*1.15,f);}
+}
+function mBoom(L,t,v){const g=AC.createGain();mEnv(g,t,0.005,0.05,1.4,v,1);g.connect(L);const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(84,t);o.frequency.exponentialRampToValueAtTime(36,t+0.9);o.connect(g);o.start(t);o.stop(t+1.7);}
+function mTick(L,t,v){const g=AC.createGain();mEnv(g,t,0.001,0.004,0.035,v,1);g.connect(L);mOsc('square',2100,0,t,t+0.06,g);}
+function mBell(L,n,t,v){const hz=NOTE(n);[[1,1,3.2],[2,0.5,2.4],[2.76,0.34,1.7],[5.4,0.16,0.9]].forEach(p=>{const g=AC.createGain();mEnv(g,t,0.004,0.01,p[2],v*p[1],1);g.connect(L);mOsc('sine',hz*p[0],0,t,t+p[2]+0.1,g);});}
+// chords, in D minor (and D major for the endings)
+const CH={Dm:[50,57,62,65],Bb:[46,53,58,62],Gm:[43,50,58,62],A:[45,52,57,61],F:[41,48,57,60],C:[48,55,60,64],Am:[45,52,57,60],D:[50,57,62,66],G:[43,50,59,62],Bm:[47,54,59,62]};
+// the Lantern theme: four bars, as [beat, note]
+const THEME=[[[0,69],[1.5,74],[3,77]],[[0,74],[2,70]],[[0,67],[1.5,70],[3,74]],[[0,73],[2,69]]];
+const THEME_MAJ=[[[0,69],[1.5,74],[3,78]],[[0,74],[2,71]],[[0,71],[1.5,74],[3,78]],[[0,76],[2,73]]];
+const seq=(names,bar,hold)=>CH[names[Math.floor(bar/(hold||1))%names.length]];
+const MOODS={
+ home:{bpm:56,bar:(L,b,t,q)=>{const c=seq(['Dm','Bb','Gm','A'],b);mPad(L,c.slice(0,3),t,q*4,0.022,800);if(b%2===0)mBass(L,c[0]-12,t,q*4,0.05);
+  if(Math.floor(b/4)%2===0)for(const n of THEME[b%4])mKeys(L,n[1],t+n[0]*q,0.05);}},
+ day:{bpm:66,bar:(L,b,t,q)=>{const c=seq(['F','C','Dm','Bb'],b);mPad(L,c.slice(1),t,q*4,0.018,1300);
+  if(b%8<6)[c[1]+12,c[2]+12,c[3]+12,c[2]+12].forEach((n,i)=>mKeys(L,n,t+i*q,i?0.026:0.036));if(b%4===0)mBass(L,c[0],t,q*4,0.04);}},
+ dusk:{bpm:54,bar:(L,b,t,q)=>{const c=seq(['Bb','F','Gm','Dm'],b);mPad(L,c.slice(0,3),t,q*4,0.022,1000);mPad(L,[c[3]+12],t+q*2,q*4,0.012,1500);
+  if(b%2===0)mBass(L,c[0]-12,t,q*4,0.05);if(b%8>=4)for(const n of THEME[b%4])mKeys(L,n[1],t+n[0]*q,0.04);
+  if(b%16===7)mHorn(L,[41,48],t,q*5,0.03);}},
+ mystery:{bpm:60,bar:(L,b,t,q)=>{const c=seq(['Dm','Dm','Bb','A'],b);mPad(L,[c[0]-12,c[1]-12,c[2]-12],t,q*4,0.03,520);
+  for(let i=0;i<4;i++)mTick(L,t+i*q,i?0.012:0.02);if(b%4===1)mKeys(L,81,t+q*2,0.035);if(b%4===3){mKeys(L,73,t+q,0.035);mKeys(L,76,t+q*2.5,0.025);}
+  if(b%2===0)mBass(L,26+12,t,q*4,0.055);}},
+ still:{bpm:50,bar:(L,b,t,q)=>{const c=seq(['Dm','Bb','Dm','Gm'],b);mPad(L,[c[0]-12,c[1]-12,c[2]-12],t,q*4,0.03,500);if(b%2===1)mKeys(L,THEME[b%4][0][1],t+q,0.04);}},
+ hour:{bpm:46,bar:(L,b,t,q)=>{ // 3:17: the clock has stopped, so nothing ticks
+  mPad(L,[74,77,81],t,q*4,0.012,2200);if(b%2===0){mPad(L,[38,45],t,q*8,0.03,420);mBass(L,38,t+q*2,q*5,0.05);}
+  if(b%4===1)mBell(L,81,t+q,0.022);if(b%4===3){mBell(L,77,t,0.02);mBell(L,74,t+q*2.5,0.016);}
+  if(b%8===6)mPad(L,[73,76],t,q*4,0.009,2400);}},
+ climb:{bpm:72,bar:(L,b,t,q)=>{const c=seq(['Dm','Bb','Gm','A'],b);mPad(L,c.slice(0,3),t,q*4,0.022,900);for(let i=0;i<4;i++){mTick(L,t+i*q,0.012);mPluck(L,i%2?c[2]:c[0],t+i*q,0.03);}
+  if(b%2===0)mBass(L,c[0]-12,t,q*4,0.055);}},
+ battle:{bpm:92,bar:(L,b,t,q)=>{const c=seq(['Dm','Bb','Gm','A'],b,2),p=[c[0],c[2],c[1],c[2],c[3],c[2],c[1],c[2]];
+  for(let i=0;i<8;i++)mPluck(L,p[i],t+i*q/2,i%4===0?0.04:0.028,0.17);mBass(L,c[0]-12,t,q*4,0.06);mBoom(L,t,0.11);if(b%2===1)mBoom(L,t+q*2.5,0.07);
+  mPad(L,[c[1],c[2]],t,q*4,0.014,1100);if(b%8===4)mHorn(L,[c[0]+12,c[1]+12],t,q*8,0.03);if(b%8===6)for(const n of THEME[3])mKeys(L,n[1]+12,t+n[0]*q,0.03);}},
+ finale:{bpm:72,bar:(L,b,t,q)=>{const lv=Math.min(4,Math.floor(b/4)+1),c=seq(['Dm','Bb','Gm','A'],b);  // it builds, four bars at a time
+  mPad(L,c.slice(0,3),t,q*4,0.022,800+lv*150);for(let i=0;i<4;i++)mTick(L,t+i*q,0.012);
+  if(lv>=2){const p=[c[0],c[2],c[1],c[2],c[3],c[2],c[1],c[2]],n=lv>=3?8:4;for(let i=0;i<n;i++)mPluck(L,p[n===8?i:i*2],t+i*q*4/n,0.03,0.18);mBass(L,c[0]-12,t,q*4,0.055);}
+  if(lv>=3&&b%2===0)mBoom(L,t,0.09);
+  if(lv>=4){if(b%4===0)mHorn(L,[c[0]+12,c[2]],t,q*8,0.028);for(const n of THEME[b%4])mKeys(L,n[1],t+n[0]*q,0.04);}}},
+ ending:{bpm:58,bar:(L,b,t,q)=>{const c=seq(['D','G','Bm','A'],b);mPad(L,c.slice(0,3),t,q*4,0.024,1300);mBass(L,c[0]-12,t,q*4,0.05);
+  for(const n of THEME_MAJ[b%4])mKeys(L,n[1],t+n[0]*q,0.05);if(b>=4)for(let i=0;i<4;i++)mPluck(L,i%2?c[2]:c[1],t+i*q,0.018,0.3);
+  if(b%8===6)mHorn(L,[c[0]+12,c[1]+12],t,q*8,0.026);if(b%8===0&&b)mBell(L,74,t,0.02);}}
+};
+function music(m){
+ MU.want=m;if(!AC||!MU.bus||m===MU.mood)return;MU.mood=m;
+ try{
+  const now=AC.currentTime;
+  if(MU.layer){const o=MU.layer;o.gain.cancelScheduledValues(now);o.gain.setValueAtTime(o.gain.value||1,now);o.gain.linearRampToValueAtTime(0.0001,now+1.6);setTimeout(()=>{try{o.disconnect();}catch(e){}},2600);}
+  MU.layer=null;MU.cur=MOODS[m]||null;if(!MU.cur)return;
+  const L=AC.createGain();L.gain.setValueAtTime(0.0001,now);L.gain.linearRampToValueAtTime(1,now+1.8);L.connect(MU.bus);L.connect(MU.send);MU.layer=L;MU.bar=0;MU.next=now+0.3;
+ }catch(e){}
+}
+function musicTick(){
+ if(!AC||!MU.layer||!MU.cur||AC.state!=='running')return;
+ try{const B=240/MU.cur.bpm;if(MU.next<AC.currentTime)MU.next=AC.currentTime+0.06;
+  let n=0;while(MU.next<AC.currentTime+0.5&&n++<2){MU.cur.bar(MU.layer,MU.bar,MU.next,B/4);MU.next+=B;MU.bar++;}}catch(e){}
+}
+function musicOn(v){MU.on=v;if(MU.bus&&AC)MU.bus.gain.setTargetAtTime(v?0.85:0,AC.currentTime,0.2);}
+const SCMOOD={classroom:'day',classroom_am:'day',classroom_thu:'day',classroom_fri:'day',classroom_hour:'hour',street:'hour',street_dusk:'dusk',shop:'home',bedroom:'home',hill:'climb',tower:'finale',library:'day',harbour:'hour',harbour_dusk:'dusk',tunnel:'mystery'};
+function moodOf(ph){const d=DATA[ph];return d?(d.music||SCMOOD[d.scene]||'home'):'home';}
 
 // ---------- world state ----------
 const S={},NAV={};let chars=null,Sc=null,nav=null,sceneKey='',npcs=[];
@@ -1834,7 +2250,7 @@ async function encounter(){
  await say("The lamp throws your shadow long across the road.");
  await say("The figure under it has none.");
  await say(F.answered?"You said you were here.":"You heard me. You didn't answer.",'The Echo');
- battleOn=true;showBars(true);hum(0.11);
+ battleOn=true;showBars(true);hum(0.11);music('battle');
  let nerve=12,unrest=10,form=10,lit=true,guard=false,frags=F.poster?1:0,turn=0;const used={};
  const upd=()=>{setBar('nerve',nerve,12);setBar('unrest',unrest,12);setBar('form',form,10);};
  upd();
@@ -1910,7 +2326,7 @@ async function encounter(){
   await say("Behind you, very quietly: \"...is anyone there?\"");
  }
  await say("Somewhere, a clock starts ticking again.");
- battleOn=false;showBars(false);hum(0);
+ battleOn=false;showBars(false);hum(0);music(moodOf(sceneKey));
  await say("You don't remember walking home.");
  await enter('morning');
 }
@@ -1957,12 +2373,26 @@ function openNotes(){
 }
 
 // ---------- saving (a convenience: the game works without it) ----------
-const SAVE='lantern.save',OLDSAVE='lantern.ch1.save',PHASES=['class','dusk','shop','evening','night','street','morning','c2class','c2shop','c2room','c3class','c3street','c3hour','c4shop','c4room','c4hour','c5street','c5hour','c6hill','c6tower'];
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(F));}catch(e){}}
-function loadSave(){try{let v=JSON.parse(localStorage.getItem(SAVE)||'null');if(!v){v=JSON.parse(localStorage.getItem(OLDSAVE)||'null');if(v&&v.phase==='done')v.phase='c2class';}
- if(v&&PHASES.indexOf(v.phase)>0&&v.trust&&v.clues&&v.ded&&v.talk&&v.rem){const f=Object.assign(freshF(),v);if(!f.c||typeof f.c!=='object')f.c={};if(!Array.isArray(f.slots))f.slots=[];return f;}}catch(e){}return null;}
-function clearSave(){try{localStorage.removeItem(SAVE);localStorage.removeItem(OLDSAVE);}catch(e){}}
-function freshF(){return {phase:'class',trust:{noor:0,tavi:0,june:0},lean:0,clues:{},ded:{},talk:{},rem:{},walk:null,thanked:null,boarded:false,event:false,answered:null,truth:null,poster:false,outcome:null,sawDesk:false,final:null,c:{},slots:[],promise:null,told:null,vow:null,mom:null,repair:null,side:null,lost:null,saved:false,ending:null};}
+const SAVE='lantern.save',OLDSAVE='lantern.ch1.save',SLOT_KEY='lantern.slot',OPTS='lantern.opts',PHASES=['class','dusk','shop','evening','night','street','morning','c2class','c2lib','c2shop','c2room','c3class','c3street','c3hour','c4shop','c4harbour','c4room','c4hour','c5street','c5hour','c5harbour','c6hill','c6tunnel','c6hill2','c6tower'];
+// Saves live in the browser's own storage (localStorage). Where that is missing or blocked, they last until the page closes.
+const store=(()=>{let ok=true;const mem={};try{localStorage.setItem('lantern.t','1');localStorage.removeItem('lantern.t');}catch(e){ok=false;}
+ return {ok:()=>ok,get:k=>{if(ok){try{return localStorage.getItem(k);}catch(e){}}return k in mem?mem[k]:null;},
+  set:(k,v)=>{mem[k]=v;if(ok){try{localStorage.setItem(k,v);}catch(e){}}},del:k=>{delete mem[k];if(ok){try{localStorage.removeItem(k);}catch(e){}}}};})();
+let CP=null; // the checkpoint: the game as it stood at the start of the scene you are in
+function save(){CP=JSON.stringify(F);store.set(SAVE,CP);}
+function chapterOf(ph){const m=/^c(\d)/.exec(ph||'');return m?+m[1]:1;}
+function slotInfo(n){try{const v=JSON.parse(store.get(n?SLOT_KEY+n:SAVE)||'null'),f=validF(n?v&&v.f:v);if(!f)return null;
+ const d=DATA[f.phase],when=n&&v.at?new Date(v.at):null;
+ return {f:f,text:'Chapter '+chapterOf(f.phase)+' · '+(d?d.chip.split(' · ')[0]:'')+' · '+Object.keys(f.clues).length+' clues'+(when&&!isNaN(when)?' · '+when.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+when.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'')};}catch(e){return null;}}
+function saveSlot(n){if(!CP)return false;try{store.set(SLOT_KEY+n,JSON.stringify({v:1,at:Date.now(),f:JSON.parse(CP)}));return !!slotInfo(n);}catch(e){return false;}}
+function loadSlot(n){const i=slotInfo(n);return i?i.f:null;}
+function saveOpts(){store.set(OPTS,JSON.stringify({muted:muted,music:MU.on}));}
+function loadOpts(){try{const o=JSON.parse(store.get(OPTS)||'null');if(o){muted=!!o.muted;MU.on=o.music!==false;}}catch(e){}}
+function validF(v){if(v&&PHASES.indexOf(v.phase)>0&&v.trust&&v.clues&&v.ded&&v.talk&&v.rem){const f=Object.assign(freshF(),v);if(!f.c||typeof f.c!=='object')f.c={};if(!Array.isArray(f.slots))f.slots=[];if(!f.stub||typeof f.stub!=='object')f.stub={};return f;}return null;}
+function loadSave(){try{let v=JSON.parse(store.get(SAVE)||'null');if(!v){v=JSON.parse(store.get(OLDSAVE)||'null');if(v&&v.phase==='done')v.phase='c2class';}
+ return validF(v);}catch(e){}return null;}
+function clearSave(){store.del(SAVE);store.del(OLDSAVE);CP=null;}
+function freshF(){return {phase:'class',trust:{noor:0,tavi:0,june:0},lean:0,clues:{},ded:{},talk:{},rem:{},walk:null,thanked:null,boarded:false,event:false,answered:null,truth:null,poster:false,outcome:null,sawDesk:false,final:null,c:{},slots:[],promise:null,told:null,vow:null,mom:null,repair:null,side:null,lost:null,saved:false,ending:null,stub:{}};}
 
 // ---------- scene set-up: each place is lit when you first walk into it ----------
 const cache={};
@@ -1995,13 +2425,13 @@ async function enter(ph){
  await fade(1,600);showPanel(false);
  const slow=setTimeout(()=>hint('One moment'),350);
  const c=await loadPlace(ph);clearTimeout(slow);hint('');
- setPlace(ph,c);rainSnd(Sc.sc.rain?0.085*Sc.sc.rain:0);hum(DATA[ph].hum!=null?DATA[ph].hum:ph==='night'?0.05:ph==='street'?0.06:0);
+ setPlace(ph,c);music(moodOf(ph));rainSnd(Sc.sc.rain?0.085*Sc.sc.rain:0);hum(DATA[ph].hum!=null?DATA[ph].hum:ph==='night'?0.05:ph==='street'?0.06:0);
  await wait(60);await fade(0,900);
  if(INTRO[ph])await INTRO[ph]();
 }
 function startGame(saved){
  F=saved||freshF();if(!saved)clearSave();
- battleOn=false;showBars(false);$('end').classList.remove('on');$('title').classList.remove('on');$('book').classList.remove('on');$('notes').style.display='block';
+ battleOn=false;showBars(false);$('end').classList.remove('on');$('title').classList.remove('on');$('book').classList.remove('on');$('menu').classList.remove('on');$('puz').classList.remove('on');$('notes').style.display='block';$('menub').style.display='block';
  started=true;
  run(()=>enter(F.phase));
 }
@@ -2014,7 +2444,7 @@ function goTo(x,y,then){
 }
 function useSpot(s){goTo(s.stand[0],s.stand[1],()=>{if(s.face)hero.dir=s.face;else hero.dir='f';sfx.look();run(s.act);});}
 function tap(ev){
- if(!started||cardUp())return;
+ if(!started||overlayUp())return;
  if(adv){adv();return;}
  if(busy)return;
  const p=canvasPos(ev);let best=null,bd=22;
@@ -2028,22 +2458,66 @@ cv.addEventListener('pointerdown',ev=>{ev.preventDefault();tap(ev);});
 panel.addEventListener('click',()=>{if(adv)adv();});
 window.addEventListener('keydown',ev=>{
  const k=ev.key.toLowerCase();
+ if(k==='escape'){if($('menu').classList.contains('on'))$('menu-close').click();else if($('book').classList.contains('on'))$('book-close').click();else if(PZ)PZ.leave();return;}
  if(cardUp()){if(k===' '||k==='enter'){ev.preventDefault();const b=$('next').style.display!=='none'?$('next'):$('again');b.click();}return;}
+ if(overlayUp())return;
  if(k===' '||k==='enter'){ev.preventDefault();if(!started){if(!$('start').disabled)$('start').click();return;}if(adv){adv();return;}
   if(!busy){let best=null,bd=46;for(const s of visibleSpots()){const d=Math.hypot(s.stand[0]-hero.x,(s.stand[1]-hero.y)*1.4);if(d<bd){bd=d;best=s;}}if(best)useSpot(best);}return;}
  if(k>='1'&&k<='9'){const b=choicesEl.children[+k-1];if(b)b.click();return;}
  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].indexOf(k)>=0){keys[k]=true;ev.preventDefault();}
 });
 window.addEventListener('keyup',ev=>{keys[ev.key.toLowerCase()]=false;});
-$('mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:0.6;$('mute').textContent=muted?'Sound off':'Sound on';});
+$('mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:0.6;$('mute').textContent=muted?'Sound off':'Sound on';saveOpts();});
 const wake=()=>{audioInit();if(AC&&AC.state==='suspended')AC.resume();};
 $('start').addEventListener('click',()=>{wake();startGame(null);});
 $('cont').addEventListener('click',()=>{wake();startGame(loadSave());});
 const cardUp=()=>$('end').classList.contains('on');
+const overlayUp=()=>['end','menu','puz','book'].some(k=>$(k).classList.contains('on'));
 $('again').addEventListener('click',()=>{fade(1,400).then(()=>startGame(null));});
 $('next').addEventListener('click',()=>{if(!cardUp())return;$('end').classList.remove('on');run(()=>enter(F.phase));});
 $('notes').addEventListener('click',()=>{if(started)openNotes();});
 $('book-close').addEventListener('click',()=>{$('book').classList.remove('on');});
+// ---------- the menu: save slots, loading, music ----------
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function titleButtons(){
+ $('cont').style.display=loadSave()?'inline-block':'none';
+ $('loadb').style.display=[1,2,3].some(n=>slotInfo(n))?'inline-block':'none';
+}
+function offlineReady(){try{return !!(navigator.serviceWorker&&navigator.serviceWorker.controller);}catch(e){return false;}}
+function openMenu(note){
+ const box=$('slots');box.innerHTML='';
+ const row=(name,n)=>{const i=slotInfo(n),r=mk('div','slot'),lab=mk('span','',name+': '+(i?i.text:'empty'));r.appendChild(lab);
+  if(started&&n&&CP){const b=mk('button','mini',i?'Save over':'Save');b.type='button';let armed=!i;
+   b.addEventListener('click',()=>{if(!armed){armed=true;b.textContent='Sure?';return;}sfx.pick();openMenu(saveSlot(n)?'Saved in slot '+n+'.':'That did not save.');});r.appendChild(b);}
+  if(i){const b=mk('button','mini','Load');b.type='button';b.addEventListener('click',()=>{const f=n?loadSlot(n):loadSave();if(!f)return;wake();sfx.pick();fade(1,300).then(()=>startGame(f));});r.appendChild(b);}
+  box.appendChild(r);};
+ if(started||loadSave())row('Autosave',0);
+ for(let n=1;n<=3;n++)row('Slot '+n,n);
+ $('menu-note').textContent=note||(!store.ok()?'This browser is not keeping saves, so they last only until the page is closed.':started?'A save keeps everything up to the start of the scene you are in. Saves stay on this device.'+(offlineReady()?' The game is kept on this device too, and plays with no connection.':''):'Pick a save to load.');
+ $('menu-music').textContent=MU.on?'Music on':'Music off';$('menu-title').style.display=started?'inline-block':'none';
+ $('menu').classList.add('on');
+}
+$('menub').addEventListener('click',()=>{if(started&&!busy&&!overlayUp())openMenu();});
+$('loadb').addEventListener('click',()=>{openMenu();});
+$('menu-close').addEventListener('click',()=>{$('menu').classList.remove('on');});
+$('menu-music').addEventListener('click',()=>{musicOn(!MU.on);$('menu-music').textContent=MU.on?'Music on':'Music off';saveOpts();});
+$('menu-title').addEventListener('click',()=>{if(busy)return;started=false;$('menu').classList.remove('on');$('notes').style.display='none';$('menub').style.display='none';hint('');showPanel(false);titleButtons();$('fade').style.transition='opacity 400ms';$('fade').style.opacity=0.55;$('title').classList.add('on');music('home');});
+loadOpts();if(muted)$('mute').textContent='Sound off';
+
+// ---------- puzzles: a card over the game, solved by tapping ----------
+let PZ=null;
+function puzzle(cfg){
+ return new Promise(res=>{
+  const body=$('puz-body');body.innerHTML='';$('puz-title').textContent=cfg.title;$('puz-text').textContent=cfg.text;$('puz-msg').textContent='';
+  let hi=0,done=false;
+  const close=v=>{$('puz').classList.remove('on');PZ=null;if(cfg.stop)cfg.stop();res(v);};
+  const api={msg:t=>{$('puz-msg').textContent=t||'';},done:()=>done,win:async t=>{if(done)return;done=true;sfx.calm();api.msg(t||'');await wait(cfg.linger||1100);close(true);}};
+  $('puz-hint').onclick=()=>{if(done)return;sfx.look();api.msg(typeof cfg.hint==='function'?cfg.hint(hi):cfg.hints[Math.min(hi,cfg.hints.length-1)]);hi++;};
+  $('puz-leave').onclick=()=>{if(!done)close(false);};
+  PZ={id:cfg.id,solve:()=>{if(done)return;if(cfg.auto)cfg.auto();api.win(cfg.won);},leave:()=>{if(!done)close(false);}};
+  cfg.build(body,api);showPanel(false);hint('');$('puz').classList.add('on');
+ });
+}
 
 // ---------- every frame ----------
 let last=0;
@@ -2106,11 +2580,11 @@ function load(){
  loadPlace('class',t=>{bar.style.width=Math.round(t*100)+'%';}).then(c=>{
   setPlace('class',c);
   $('start').disabled=false;$('start').textContent='New game';$('loadbar').style.display='none';$('fade').style.opacity=0.55;
-  if(loadSave())$('cont').style.display='inline-block';
+  titleButtons();
   requestAnimationFrame(loop);
  });
 }
-// ====================== chapters 2 to 6, and the five endings ======================
+// ====================== chapters 2 to 6, and the endings ======================
 const FR=['noor','tavi','june'];
 const CHN={1:'The window desk',2:'Small cracks',3:'The Hour',4:"The town's secret",5:'Sides',6:'The broadcast'};
 const present=f=>!(F.lost===f&&!F.saved);
@@ -2144,7 +2618,7 @@ Object.assign(DED,{
 
 // ---------- an encounter with an Echo, with friends beside you ----------
 async function battle(cfg){
- hero.dir='f';battleOn=true;showBars(true);hum(0.11);
+ hero.dir='f';battleOn=true;showBars(true);hum(0.11);music('battle');
  let nerve=12,unrest=cfg.unrest||10,form=10,lit=true,guard=false,frags=cfg.frags||0,turn=0,result=null;const used={},pu={},P=cfg.party||[];
  const upd=()=>{setBar('nerve',nerve,12);setBar('unrest',unrest,12);setBar('form',form,10);};upd();
  while(!result){
@@ -2188,7 +2662,7 @@ async function battle(cfg){
  return result;
 }
 async function echoGone(ms){await tween(ms,t=>{echo.fade=1-t;});echo.ghost=3;}
-function endBattle(){battleOn=false;showBars(false);hum(DATA[sceneKey].hum||0);}
+function endBattle(){battleOn=false;showBars(false);hum(DATA[sceneKey].hum||0);music(moodOf(sceneKey));}
 
 // ---------- cards between chapters, and at the end ----------
 const SUMMARY={
@@ -2217,7 +2691,7 @@ async function chapterEnd(n,next){
 }
 const ENDNAME={daybreak:'Daybreak',quiet:'Quiet Town',keeper:'The Keeper',static:'Static',sunrise:'Second Sunrise'};
 async function ending(k,lines){
- hint('');for(const l of lines)await say(l[0],l[1]);
+ hint('');music(k==='quiet'||k==='static'?'still':'ending');for(const l of lines)await say(l[0],l[1]);
  await fade(1,900);showPanel(false);hum(0);
  F.ending=k;F.phase='done';save();
  $('endtitle').textContent='Ending: '+ENDNAME[k];
@@ -2226,7 +2700,7 @@ async function ending(k,lines){
  if(F.lost)li.push(F.saved?'You brought '+NAMES[F.lost]+' back from the Hour.':'You did not bring '+NAMES[F.lost]+' back from the Hour.');
  li.push('Friends: '+FR.map(f=>NAMES[f]+' '+trustWord(F.trust[f])).join(', ')+'.');
  listInto($('endlist'),li.concat(tally(true)));
- $('endsub').textContent=k==='sunrise'?'This is the hidden ending. There are five in all.':'There are five endings. One is hidden: it needs every clue and all three friends close.';
+ $('endsub').textContent=k==='sunrise'||k==='bell'?'This is one of the two hidden endings. There are six in all.':'There are six endings. Two are hidden: one needs every clue and all three friends close, the other needs the secret mission.';
  $('next').style.display='none';$('again').style.display='inline-block';
  $('end').classList.add('on');
 }
@@ -2297,7 +2771,7 @@ Object.assign(DATA,{
   {id:'miradesk',m:[370,146,32],stand:[330,162],act:async()=>{await say("Bare. Someone has wiped it down, the way you do with a desk nobody uses.");}},
   {id:'board',m:[200,0,64],stand:[280,32],face:'b',act:async()=>{await say("WHAT DID OUR TOWN FORGET? One page, tomorrow.");await say("Under it, the wiped-out word. Four letters. The first might be a W.");}},
   {id:'window',m:[417,0,60],stand:[404,14],face:'b',act:async()=>{await say("The hill and the tower. In your hood, Glim goes very still, the way a cat does at a window.");}},
-  {id:'door',m:[34,0,40],stand:[36,14],face:'b',hot:true,act:afternoon}
+  {id:'door',m:[34,0,40],stand:[36,14],face:'b',hot:true,act:async()=>{const a=await choose(['Go to the library','Not yet'],"The bell has gone. The library is on your way out, and the homework is due tomorrow.");if(a===0)await enter('c2lib');}}
  ]},
  c2shop:{scene:'shop',chip:'Radio Repair · Thursday, 6:20 p.m.',spawn:[240,150],glim:true,lamp:0.3,shadows:()=>[{x:82,y:38,h:62}],spots:[
   {id:'note',m:[262,94,36],stand:[262,116],face:'b',act:async()=>{await say("A note on the counter, in Dad's capitals: WHOLESALER. BACK BY EIGHT. SOUP ON STOVE. DON'T TOUCH THE BENCH.");}},
@@ -2478,7 +2952,7 @@ async function askDad(){
  else{setf('dadgp');await say("Tell me about Grandpa.",'You');
   if(!F.clues.dadblank){await say("Who?",'Dad');await say("For a second there is nothing in his face at all.");await say("...Your grandfather. Yes. Sorry. Long week.",'Dad');await addClue('dadblank');}
   else{await say("He built half the sets in this shop. And the big one, on the hill.",'Dad');await say("...What big one? Why did I say that?",'Dad');}}
- if(F.c.dadwren&&F.c.dadgp&&F.mom)hint('The stairs up are at the back, on the right.');
+ if(F.c.dadwren&&F.c.dadgp&&F.mom)hint('The shop door is at the bottom. There is somewhere to go before dark.');
 }
 async function askMom(){
  if(F.mom){await say("Mom is adding up the same column again.");return;}
@@ -2489,7 +2963,7 @@ async function askMom(){
  if(a===0){F.mom='pressed';lean(1);await say("I know about the Wren.",'You');await say("I was seventeen. I was on the quay.",'Mom');await say("...That's enough. That is enough.",'Mom');
   await say("She presses the heel of her hand against one eye, hard. When she takes it away, her face is smooth again.");await say("Did you want something, love?",'Mom');}
  else{F.mom='left';lean(-1);await say("Never mind.",'You');await say("She squeezes your hand without looking up.");await say("Good.",'Mom');await say("You don't know what she is agreeing with.");}
- if(F.c.dadwren||F.c.dadgp)hint('The stairs up are at the back, on the right.');
+ if(F.c.dadwren||F.c.dadgp)hint('The shop door is at the bottom. There is somewhere to go before dark.');
 }
 async function grandpa(){
  if(!F.c.gp){setf('gp');
@@ -2527,7 +3001,8 @@ Object.assign(DATA,{
   {id:'bench',m:[82,15,40],stand:[82,36],face:'b',act:async()=>{await say("Grandpa's bench. In daylight there is no shadow at it. You check twice.");}},
   {id:'calendar',m:[354,0,66],stand:[342,14],face:'b',act:async()=>{await say("Saturday. Someone has started rubbing out Thursday again. The paper is nearly through.");}},
   {id:'shelves',m:[250,0,70],stand:[222,14],face:'b',act:async()=>{await say("Sets waiting for parts. You count the ones that glow. Then you stop counting.");}},
-  {id:'stairs',m:[433,0,40],stand:[433,12],face:'b',hot:true,when:()=>!!F.mom&&!!(F.c.dadwren||F.c.dadgp),act:async()=>{const a=await choose(['Go up and wait for night','Not yet'],"The stairs up to the flat.");if(a===0)await enter('c4room');}}
+  {id:'stairs',m:[433,0,40],stand:[433,12],face:'b',act:async()=>{await say("The stairs up to the flat. Not yet. It is hours until night.");}},
+  {id:'out',m:[240,173,4],stand:[240,168],hot:true,when:()=>!!F.mom&&!!(F.c.dadwren||F.c.dadgp),act:async()=>{const a=await choose(['Walk out to the end of the old 14 route','Not yet'],"The shop door. Your friends are waiting on the pavement, with an old bus timetable.");if(a===0)await enter('c4harbour');}}
  ]},
  c4room:{scene:'bedroom',chip:'Your room · Saturday, 10:30 p.m.',spawn:[254,118],glim:true,spots:[
   {id:'board',m:[67,0,62],stand:[124,30],face:'b',act:clueBoard},
@@ -2619,7 +3094,8 @@ async function rescue(){
  endBattle();
  await say("On the hill, the tower's red light goes out for one whole second, and comes back.");
  await say("It has noticed you.");
- await chapterEnd(5,'c6hill');
+ await say("The Hour isn't over yet. Out in the street, the forgotten are walking, all one way.");
+ await enter('c5harbour');
 }
 Object.assign(DATA,{
  c5street:{scene:'street_dusk',chip:'Larch Street · Sunday, 5:30 p.m.',spawn:[280,40],npcs:()=>FR.map(f=>({who:f,view:'f',x:DPOS[f][0],y:DPOS[f][1]})),spots:[
@@ -2676,8 +3152,10 @@ async function finalChoice6(){
  await say("The needle is sitting just under the red line. It trembles.");
  const o=[{k:'daybreak',label:'Switch it off',note:'Let the town remember'},{k:'quiet',label:'Turn it up',note:'Let the town sleep'},{k:'keeper',label:'Stay, and hold the dial yourself',note:'So it takes no one else'}];
  if(sunriseOk())o.push({k:'sunrise',label:'Pass the microphone round',note:'Remember together'});
+ if(flag('bellready'))o.push({k:'bell',label:'Press the brass button',note:"Ring the Wren's bell"});
  o.push({k:null,label:'Not yet'});
  const a=o[await choose(o,"Everyone in the room is looking at your hands.")].k;if(!a)return;
+ if(a==='bell'){await endBell();return;}
  const L=F.lost&&!F.saved?NAMES[F.lost]:null,c=came();
  if(a==='daybreak'){
   await say("You put your hand on the master switch. Mom's hand comes down on top of yours.");
@@ -2795,13 +3273,354 @@ Object.assign(INTRO,{
  }
 });
 
-window.LanternDebug={S:S,hero:hero,glim:glim,F:()=>F,spots:()=>visibleSpots().map(s=>s.id),use:id=>{const s=DATA[sceneKey].spots.find(q=>q.id===id);if(s)useSpot(s);},busy:()=>busy,scene:()=>sceneKey,nav:()=>nav,findPath:findPath,DATA:DATA,NAV:NAV,
+
+// ====================================================================================================
+// The bigger game: the library, the ferry landing, the tunnel under the hill, four puzzles,
+// the secret mission (five ferry stubs) and a sixth ending.
+// ====================================================================================================
+CHN[2]='Small cracks';
+Object.assign(CLUES,{
+ clipping:{t:'The cut-out page',d:"The paper from thirty years ago this week. The front page story is cut out. What is left: FOG ON THE RIVER, and a caption: the landing bell."},
+ manifest:{t:'The booth ledger',d:"The Wren's last sailing: 42 tickets sold, 41 punched. One child's single was never used: T. Brandt."},
+ mayday:{t:"The Wren's last call",d:"We can't see the landing. Ring the bell. Somebody ring the bell."}
+});
+Object.assign(DED,{
+ survivor:{t:'The forty-second ticket',pairs:[['manifest','homework'],['manifest','ticket']],text:"Forty-two tickets, forty-one aboard. A boy called Brandt never got on the Wren. He grew up, and every year he sets homework about what this town forgot."},
+ unrung:{t:'Nobody rang the bell',pairs:[['mayday','clipping'],['mayday','landing']],text:"There was a bell at the landing, to bring boats in through fog. That night nobody rang it. The town didn't only lose the Wren. It believes it let her down."}
+});
+const STUBS=['lib','shop','desk','booth','bell'];
+const stubCount=()=>STUBS.filter(k=>F.stub&&F.stub[k]).length;
+const puzzleCount=()=>(F.clues.clipping?1:0)+(F.clues.mayday?1:0)+(F.c.bellsong?1:0)+(F.c.power?1:0);
+async function stub(k){
+ if(!F.stub)F.stub={};if(F.stub[k])return;F.stub[k]=1;const n=stubCount();sfx.chime();
+ await say("Half a ferry ticket: the stub the collector keeps. Ferry stub "+n+" of 5.",'Secret mission');
+ if(n<5)await say("On the back, a pencil line that starts and stops, like one piece of a drawing.");
+ else{
+  await say("Five stubs. On the backs, five pencil lines.");
+  await say("Edge to edge they make a drawing: a hill, a hut, a drum of cable, and an arrow pointing straight down.");
+  await say("Under the arrow, in small neat capitals: BEFORE YOU GO IN. K.");
+ }
+}
+{const t0=tally;tally=function(fin){const li=t0(fin);if(puzzleCount())li.push('Puzzles solved: '+puzzleCount()+' of 4.');if(stubCount())li.push('Secret mission: '+stubCount()+' of 5 ferry stubs'+(F.c.bellready?', and the bell is ready.':'.'));return li;};}
+{const o0=openNotes;openNotes=function(){o0();const n=stubCount();$('book-secret-h').style.display=n?'block':'none';$('book-secret').style.display=n?'block':'none';
+ if(n){const li=['Ferry stubs found: '+n+' of 5.'];if(F.stub.lib)li.push('The first note said: there are five. Find them before the thirtieth night. K.');if(n===5)li.push(F.c.bellready?'The bell under the hill is ready to ring.':F.c.tunnel?'The tunnel under the hill: fuses first, then the lever.':'The drawing shows the cable drum on the hill, and an arrow pointing down.');listInto($('book-secret'),li);}};}
+
+// ---------- puzzle 1: the archive cabinet ----------
+function lockPuzzle(){
+ const d=[0,0,0,0],els=[];
+ return puzzle({id:'lock',title:'The archive cabinet',text:F.c.lockhint?"Four brass wheels. The clue: the minute this town stopped.":"Four brass wheels, and no idea what to set them to. The librarian might know.",
+  hints:["Glim drifts up to the library clock, and back to the lock.","Every clock you saw last night had stopped at the same minute.","Seventeen minutes past three. Try 0, 3, 1, 7."],won:'The lock drops open.',
+  auto:()=>{[0,3,1,7].forEach((v,i)=>{d[i]=v;els[i].textContent=v;});},
+  build:(body,a)=>{const w=mk('div','wheels');
+   d.forEach((_,i)=>{const c=mk('div','wheel'),up=mk('button','','+'),dg=mk('div','digit','0'),dn=mk('button','','-');up.type=dn.type='button';
+    const turn=s=>{if(a.done())return;d[i]=(d[i]+s+10)%10;dg.textContent=d[i];sfx.look();a.msg('');};up.addEventListener('click',()=>turn(1));dn.addEventListener('click',()=>turn(-1));
+    els.push(dg);c.appendChild(up);c.appendChild(dg);c.appendChild(dn);w.appendChild(c);});
+   const t=mk('button','mini','Try the lock');t.type='button';t.addEventListener('click',()=>{if(a.done())return;if(d.join('')==='0317')a.win('The lock drops open.');else{sfx.hit();a.msg("The handle doesn't move.");}});
+   body.appendChild(w);body.appendChild(t);}});
+}
+// ---------- puzzle 2: three voices on Grandpa's radio ----------
+function dialPuzzle(){
+ const ST=[[17,"A girl's voice, close to the microphone, reading names like a register."],[41,"A crowd, far off. Shoes on planks. Someone laughing. A boat's engine, idling."],[73,"A man, shouting over wind. You can't make out the words yet."]];
+ let f=50,found={},api,fe,me,fo;
+ const near=()=>{let b=null,bd=99;ST.forEach((s,i)=>{if(found[i])return;const dd=Math.abs(s[0]-f);if(dd<bd){bd=dd;b=i;}});return [b,bd];};
+ const show=()=>{const n=near();fe.textContent=(f<10?'0':'')+f;me.style.width=(n[0]==null?100:Math.max(4,100-n[1]*9))+'%';fo.textContent='Voices found: '+Object.keys(found).length+' of 3';};
+ const move=s=>{if(api.done())return;f=clamp(f+s,0,99);const n=near();noise(0.12,0.04+Math.min(0.1,n[1]*0.01),1800);
+  if(n[0]!=null&&n[1]===0){found[n[0]]=1;sfx.chime();show();if(Object.keys(found).length===3){api.win('All three voices. The dial light steadies.');return;}api.msg(ST[n[0]][1]);return;}
+  api.msg(n[1]<=2?'Almost. A voice, under the static.':n[1]<=6?'The static thins.':'Static.');show();};
+ return puzzle({id:'dial',title:"Grandpa's radio",text:'The dial is warm. Three voices are hiding in the static. Turn the dial, and watch the signal.',
+  hint:i=>{const n=near();if(n[0]==null)return '';const side=ST[n[0]][0]>f?'right':'left';return i===0?'Glim leans to the '+side+'.':'Glim leans to the '+side+'. The nearest voice is '+n[1]+' steps away.';},won:'All three voices. The dial light steadies.',
+  auto:()=>{found={0:1,1:1,2:1};f=73;show();},
+  build:(body,a)=>{api=a;fe=mk('div','freq');const m=mk('div','meter');me=mk('i');m.appendChild(me);fo=mk('div','found');const r=mk('div','row');
+   [['<<',-5],['<',-1],['>',1],['>>',5]].forEach(b=>{const x=mk('button','mini',b[0]);x.type='button';x.addEventListener('click',()=>move(b[1]));r.appendChild(x);});
+   body.appendChild(fe);body.appendChild(m);body.appendChild(r);body.appendChild(fo);show();}});
+}
+// ---------- puzzle 3: the landing call ----------
+function bellTone(n){tone(NOTE(n),1.1,'sine',0.14);tone(NOTE(n)*2,0.9,'sine',0.05);tone(NOTE(n)*2.76,0.6,'sine',0.035);}
+function bellPuzzle(){
+ const COL=['#7fe3f0','#ffcf8a','#b98cf0','#8fe0a0'],N=[62,65,69,74],SEQ=[2,0,3,1,2];
+ let round=0,pos=0,playing=true,api;const pads=[],timers=[];
+ const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+ const ring=i=>{bellTone(N[i]);pads[i].classList.add('lit');later(()=>pads[i].classList.remove('lit'),330);};
+ const play=()=>{playing=true;api.msg('Listen.');const n=3+round;for(let k=0;k<n;k++)later(()=>ring(SEQ[k]),500+k*560);later(()=>{playing=false;pos=0;api.msg('Now sing it back.');},500+n*560);};
+ const press=i=>{if(playing||api.done())return;ring(i);
+  if(i!==SEQ[pos]){sfx.hit();playing=true;api.msg('Not quite. Listen again.');later(play,900);return;}
+  pos++;if(pos===3+round){round++;if(round===3){api.win('The whole call, clear as a bell. Every head on the quay turns.');return;}playing=true;api.msg('Yes. They hum a little more.');later(play,900);}};
+ return puzzle({id:'bell',title:'The landing call',text:'Forty-one people are humming what the bell used to ring. Listen, then tap the lights in the same order. Three rounds.',
+  hint:()=>'Glim blinks the order: '+SEQ.slice(0,3+round).map(i=>i+1).join(', ')+'.',won:'The whole call, clear as a bell. Every head on the quay turns.',
+  stop:()=>{timers.forEach(clearTimeout);},auto:()=>{round=3;},
+  build:(body,a)=>{api=a;const g=mk('div','pads');COL.forEach((c,i)=>{const b=mk('button','pad',String(i+1));b.type='button';b.style.background=c;b.style.color='#05060a';b.style.boxShadow='none';b.addEventListener('click',()=>press(i));pads.push(b);g.appendChild(b);});
+   const again=mk('button','mini','Hear it again');again.type='button';again.addEventListener('click',()=>{if(!playing&&!api.done())play();});body.appendChild(g);body.appendChild(again);later(play,400);}});
+}
+// ---------- puzzle 4: the harbour line (turn the links until the current runs) ----------
+function wirePuzzle(){
+ const Wd=5,Hd=4,rot=m=>((m<<1)&15)|(m>>3);   // bits: north 1, east 2, south 4, west 8
+ const SOL=[3,6,10,12,12, 10,9,14,5,5, 7,6,6,9,6, 10,9,3,10,9],TURN=[1,2,1,3,0, 1,3,2,1,1, 0,1,2,3,2, 1,0,3,1,2],PATH=[5,6,1,2,3,8,13,12,17,18,19,14];
+ const g=SOL.map((m,i)=>{let v=m;for(let k=0;k<TURN[i];k++)v=rot(v);return v;}),tiles=[];let api;
+ const flow=()=>{const live=new Uint8Array(Wd*Hd);if(!(g[5]&8))return live;const q=[5];live[5]=1;
+  while(q.length){const c=q.pop(),x=c%Wd,y=Math.floor(c/Wd);[[1,0,-1,4],[2,1,0,8],[4,0,1,1],[8,-1,0,2]].forEach(dd=>{if(!(g[c]&dd[0]))return;const nx=x+dd[1],ny=y+dd[2];if(nx<0||ny<0||nx>=Wd||ny>=Hd)return;const n=ny*Wd+nx;if(live[n]||!(g[n]&dd[3]))return;live[n]=1;q.push(n);});}
+  return live;};
+ const draw=()=>{const live=flow();tiles.forEach((t,i)=>{t.innerHTML='';[['n',1],['e',2],['s',4],['w',8]].forEach(a=>{if(g[i]&a[1])t.appendChild(mk('i',a[0]));});t.className='tile'+(live[i]?' live':'')+(i===5||i===14?' end':'');});return live[14]&&(g[14]&2);};
+ const fix=n=>{let c=0;for(const i of PATH){if(c>=n)break;if(g[i]!==SOL[i]){g[i]=SOL[i];c++;}}};
+ return puzzle({id:'wire',title:'The harbour line',text:'Thirty years of damp. Tap a link to turn it, until the current runs from the left terminal, second row, to the right terminal, third row.',
+  hint:i=>{if(i===0)return 'Glim traces the way: up from the left terminal, along the top, and down the fourth column.';fix(3);if(draw()){api.win('The needle on the cabinet jumps.');return 'Glim turns the last links.';}return 'Glim turns a few links for you.';},won:'The needle on the cabinet jumps.',
+  auto:()=>{SOL.forEach((m,i)=>{g[i]=m;});draw();},
+  build:(body,a)=>{api=a;const grid=mk('div','grid');for(let i=0;i<Wd*Hd;i++){const t=mk('button','tile');t.type='button';t.addEventListener('click',()=>{if(a.done())return;g[i]=rot(g[i]);sfx.look();if(draw())a.win('The needle on the cabinet jumps.');});tiles.push(t);grid.appendChild(t);}
+   body.appendChild(grid);draw();}});
+}
+
+// ---------- chapter 2, new: the school library ----------
+async function librarian(){
+ if(F.c.lockhint){await say("Five o'clock, we close. The cabinet is all yours, if you can open it. Nobody has in my time.",'Ms. Pell');return;}
+ await say("Ms. Pell is mending a book with tape, very gently, as if it might bruise.");
+ const a=await choose([{label:'"What did our town forget?"',note:'The homework'},{label:'"Do you keep the old newspapers?"',note:'Ask for help'}],"Homework? You're the fourth this year to come in looking lost.",'Ms. Pell');
+ if(a===0){await say("What did our town forget?",'You');await say("If I knew that, it wouldn't be forgotten, would it?",'Ms. Pell');await say("She says it lightly. Then she looks at the long table, and stops smiling.");}
+ else{await say("Do you keep the old newspapers?",'You');await say("Every one since the first. Bound by year, on the long table.",'Ms. Pell');}
+ await say("One year isn't with the rest. It has been in the archive cabinet since before my time.",'Ms. Pell');
+ await say("The librarian before me set the lock. All she ever said about the combination was: the minute this town stopped.",'Ms. Pell');
+ await say("She thought that was very funny. Nobody else did.",'Ms. Pell');
+ setf('lockhint');hint('The archive cabinet is the steel one, on the right.');
+}
+async function cabinet(){
+ if(F.clues.clipping){await say("The cabinet hangs open. One bound volume, with a hole in its front page.");return;}
+ await say("A steel cabinet. ARCHIVE. A lock with four brass wheels.");
+ if(!(await lockPuzzle())){await say("You leave the wheels as they are, for now.");return;}
+ await say("Inside: one bound volume of the Ferry Road Gazette. Thirty years old this week.");
+ await say("The front page story has been cut out with scissors. Neatly. The way you cut out a coupon.");
+ await say("What is left: FOG ON THE RIVER UNTIL DAWN. And under the hole where a photograph was, its caption: The landing bell.");
+ lean(1);await addClue('clipping');
+}
+Object.assign(DATA,{
+ c2lib:{scene:'library',chip:'School library · Thursday, 3:30 p.m.',spawn:[250,158],music:'day',npcs:()=>[{who:'libr',view:'f',x:66,y:142},{who:'kid2',view:'s',x:160,y:106}],spots:[
+  {id:'libr',m:[66,142,62],stand:[132,158],act:librarian},
+  {id:'papers',m:[350,118,26],stand:[350,148],face:'b',act:async()=>{await say("Bound newspapers, a volume a year. The spines are numbered in gold.");await say("One year is missing. In the gap, a slip of card: IN ARCHIVE CABINET.");}},
+  {id:'cabinet',m:[440,74,56],stand:[440,96],face:'b',hot:true,when:()=>!F.clues.clipping,act:cabinet},
+  {id:'cabinet2',m:[440,74,56],stand:[440,96],face:'b',when:()=>!!F.clues.clipping,act:cabinet},
+  {id:'history',m:[100,6,60],stand:[100,26],face:'b',act:async()=>{await say("LOCAL HISTORY. The shelf runs from the founding of the town to thirty-one years ago.");await say("After that: gardening.");}},
+  {id:'catalogue',m:[240,10,32],stand:[240,26],face:'b',act:async()=>{await say("The card catalogue. You try W.");await say("WREN (bird): see Natural History. The card behind it has been taken out. The little brass rod goes through nothing.");}},
+  {id:'kid',m:[160,106,44],stand:[196,112],act:async()=>{await say("A first-year, reading about lighthouses with one finger under the words.");await say("Did you know boats used to come here? It's in a book, so I'm allowed to know it.",'First-year');}},
+  {id:'trolley',m:[207,144,24],stand:[207,164],face:'b',act:async()=>{
+   if(F.stub&&F.stub.lib){await say("The returns trolley. Tides and Timetables is back at the bottom of the pile.");return;}
+   await say("The returns trolley. One book was brought back this morning, thirty years late: Tides and Timetables.");
+   await say("Something is tucked in at page 317.");
+   await say("Half a ferry ticket. And a note, in pencil, in small neat capitals:");
+   await say("TO WHOEVER STILL ASKS QUESTIONS. THERE ARE FIVE OF THESE. FIND THEM BEFORE THE THIRTIETH NIGHT. I CAN'T. K.",'The note');
+   await stub('lib');await say("You look round. Ms. Pell is mending her book. The first-year is reading. Nobody is watching you.");}},
+  {id:'exit',m:[240,173,4],stand:[240,170],hot:true,act:afternoon}
+ ]},
+ c4harbour:{scene:'harbour_dusk',chip:'Ferry Landing · Saturday, dusk',spawn:[240,150],lamp:0.25,music:'dusk',npcs:()=>party().map(f=>({who:f,view:'f',x:HARPOS[f][0],y:HARPOS[f][1]})),spots:[
+  {id:'booth',m:[77,48,40],stand:[77,64],face:'b',hot:true,when:()=>!F.clues.manifest,act:async()=>{
+   await say("The ticket booth. The shutter has rusted half open.");
+   await say("On the counter inside, a ledger, swollen with damp. NIGHT FERRY. THE WREN. LAST SAILING.");
+   await say("Forty-two tickets sold. Forty-one have a punch mark beside the name.");
+   await say("The forty-second doesn't. Child's single: T. Brandt.");
+   await addClue('manifest');
+   await say("Under the ledger: half a ferry ticket, and a pencilled note.");
+   await say("COUNT THE TICKETS. THEN COUNT THE NAMES. THEN ASK HIM WHY HE SETS THAT HOMEWORK. K.",'The note');
+   await stub('booth');hint('Look around. When you are done, the road home is at the bottom.');}},
+  {id:'booth2',m:[77,48,40],stand:[77,64],face:'b',when:()=>!!F.clues.manifest,act:async()=>{await say("Forty-two sold. Forty-one punched. You close the ledger so the damp can't get at that page.");}},
+  {id:'bellframe',m:[335,22,50],stand:[335,40],face:'b',act:async()=>{await say("A wooden frame, and a rope, frayed through at the top. Something heavy hung here once.");
+   if(F.clues.clipping)await say("The landing bell. The one in the photograph that somebody cut out.");else await say("Whatever it was, it was taken down carefully. The bolts were undone, not broken.");}},
+  {id:'sign',m:[169,0,42],stand:[169,16],face:'b',act:async()=>{await say("FERRY LANDING. Out here nobody has bothered to scratch the name off.");await say("Nobody comes out here.");}},
+  {id:'gangway',m:[240,14,4],stand:[240,46],face:'b',act:async()=>{await say("The gangway goes four planks out over the water, and stops.");await say("The river is wide and slow, and exactly the colour of the sky.");}},
+  {id:'boat',m:[104,122,18],stand:[176,138],act:async()=>{await say("A rowing boat, upside down, the way you leave one for winter.");await say("Under the flaking paint on the stern: WREN'S TENDER.");}},
+  {id:'bench',m:[279,72,16],stand:[279,98],face:'b',when:()=>!F.c.bench,act:async()=>{
+   const o=party().map(f=>({k:f,label:'Sit with '+NAMES[f]}));o.push({k:null,label:'Not now'});
+   const a=o[await choose(o,"A bench facing the water. There is room for two, and ten minutes of light left.")].k;if(!a)return;setf('bench');bump(a,1);
+   if(a==='noor'){await say("Noor writes FERRY LANDING at the top of a clean page, and underlines it twice.");await say("My gran had a blue coat she never wore. It hung by the door my whole life. I think it was a going-on-the-boat coat.",'Noor');await say("She doesn't write that down. She just lets you know it.");}
+   else if(a==='tavi'){await say("Tavi skims a stone. Four bounces. He doesn't cheer.");await say("If we fix it, everyone gets sad on the same day. If we don't, people keep vanishing one at a time, and nobody even gets to be sad.",'Tavi');await say("I hate that it's actually a hard one.",'Tavi');}
+   else{await say("June holds the microphone out over the water for a full minute.");await say("No hum. This is the only place in town with no hum.",'June');await say("June plays it back, to be sure. You both listen to nothing. It is lovely.");}}},
+  {id:'home',m:[240,173,4],stand:[240,170],hot:true,when:()=>!!F.clues.manifest,act:async()=>{const a=await choose(['Go home before dark','Not yet'],"The road back to town. The street lamps are coming on, one by one.");if(a===0)await enter('c4room');}}
+ ]},
+ c5harbour:{scene:'harbour',chip:'Ferry Landing · 3:17 a.m.',spawn:[240,150],glim:true,hum:0.03,music:'hour',
+  npcs:()=>[{who:'aunt',view:'f',x:300,y:64,ghost:1},{who:'kid1',view:'f',x:176,y:62,ghost:1},{who:'kid3',view:'f',x:392,y:104,ghost:1},{who:'mira',view:'f',x:214,y:104,ghost:1}].concat(party().map(f=>({who:f,view:'f',x:HARPOS2[f][0],y:HARPOS2[f][1]}))),
+  echo:()=>({x:240,y:46}),spots:[
+  {id:'collector',m:[240,46,58],stand:[262,64],face:'b',act:async()=>{await say(F.c.collector==='calm'?"The ticket collector touches his cap. He remembers you.":"The man in the peaked cap looks through you, at the river.");await say("She's late tonight.",'The Echo');await say("He says it the way you say a thing for the ten-thousandth time.");}},
+  {id:'mira',m:[214,104,60],stand:[214,118],face:'b',act:async()=>{await say("We all end up down here at the end of the Hour. Nobody decides to. It's like a tide.",'Mira');await say("Then they hum. Listen. It's what the bell used to ring. Come in, come in.",'Mira');await say("Nothing comes in.",'Mira');}},
+  {id:'aunt',m:[300,64,62],stand:[322,80],face:'b',act:async()=>{await say("A woman with flour on her arms, holding a tray of nothing, very carefully.");if(present('tavi'))await say("Tavi stands in front of her for a long time. She smiles at him the way you smile at a nice boy you don't know.");}},
+  {id:'bellframe',m:[335,22,50],stand:[335,40],face:'b',hot:true,when:()=>!F.c.bellsong,act:async()=>{
+   await say("The empty frame. Forty-one people, and the ones this year has added, are all facing it.");
+   await say("Glim drifts up to where a bell should hang, and waits, the way it does when it wants you to try something.");
+   if(!(await bellPuzzle())){await say("The humming goes on without you.");return;}
+   setf('bellsong');await say("Glim sings it back: the whole call, clear and small.");
+   await say("Every head on the quay turns.");
+   lamp(0.5);await say("And out on the river, for one second, there is a light.");lamp(1);
+   await say("Then the fog closes. The ticket collector takes off his cap, and holds it against his chest.");
+   await say("The woman with flour on her arms presses something into your hand. Her fingers are as cold as the rail.");
+   await stub('bell');
+   if(stubCount()<5)await say("You have "+stubCount()+" of the five. Whatever they add up to, you are missing part of it.");}},
+  {id:'bellframe2',m:[335,22,50],stand:[335,40],face:'b',when:()=>!!F.c.bellsong,act:async()=>{await say("The frame is still empty. But they have stopped humming, and started listening.");}},
+  {id:'booth',m:[77,48,40],stand:[77,64],face:'b',act:async()=>{await say("At 3:17 the booth is lit. A queue of nobody waits at the window.");await say("On the timetable: LAST BOAT 3:10. DELAYED.");}},
+  {id:'road',m:[240,173,4],stand:[240,170],hot:true,act:async()=>{const a=await choose(['Go home. Tomorrow night, the hill','Not yet'],"The road back. Behind you, the humming"+(F.c.bellsong?" has stopped.":" goes on."));if(a===0)await chapterEnd(5,'c6hill');}}
+ ]},
+ c6tunnel:{scene:'tunnel',chip:'Under the hill · 3:17 a.m.',spawn:[60,26],glim:true,hum:0.1,music:'mystery',lamp:0.25,
+  npcs:()=>came().map(f=>({who:f,view:'f',x:TUNPOS[f][0],y:TUNPOS[f][1]})),spots:[
+  {id:'workbench',m:[122,34,30],stand:[150,70],face:'b',hot:true,when:()=>!F.c.kate,act:async()=>{
+   await say("A workbench. A pad of notepaper, with small neat capitals pressed into the top sheet. A pencil. A flask, still warm.");
+   await say("Over the back of the chair hangs a cardigan. You have seen it every day of your life.");
+   await say("K. Not Keeper. Kate.");
+   await say("You have never once thought of Mom as someone with an initial.");
+   await say("IF YOU FOUND ALL FIVE, YOU ARE BRAVER THAN ME. THE FUSES FIRST. THEN THE LEVER. THEN IT IS UP TO YOU. I WON'T REMEMBER WRITING THIS. K.",'The top sheet');
+   setf('kate');hint('The fuse cabinet is on the back wall, in the middle.');}},
+  {id:'workbench2',m:[122,34,30],stand:[150,70],face:'b',when:()=>!!F.c.kate,act:async()=>{await say("Mom's cardigan. You leave it where it is. She'll want it on the way down.");}},
+  {id:'crate',m:[336,112,34],stand:[282,124],act:async()=>{
+   await say("A crate, packed with straw. In the straw, a brass bell as big as a bucket, green round the rim.");
+   await say("Cast into its shoulder: WREN. FERRY LANDING.");
+   if(!F.c.belltag){setf('belltag');await say("A paper tag is tied to the clapper, in handwriting you know from every price label in the shop.");
+    await say("I was on the late bus. I was the one who rang her in. Thirty years I have kept this where nobody could hear it.",'The tag');
+    await say("Every set I ever built has an off switch. This is the kind one. If it is ever rung again, let it be to bring her home.",'The tag');}}},
+  {id:'fuses',m:[240,0,40],stand:[240,18],face:'b',hot:true,when:()=>!F.c.power,act:async()=>{
+   await say("A fuse cabinet. HARBOUR LINE. Every link inside has been turned the wrong way, on purpose, by someone careful.");
+   if(!(await wirePuzzle())){await say("You close the cabinet door on it, for now.");return;}
+   setf('power');sfx.pop();await flicker([[0.5,90],[0.3,80],[0.8,90],[1,200]]);
+   await say("The bulkhead lamps come on, one after another, all the way down the tunnel.");
+   hint('The lever is beside the cabinet, on the right.');}},
+  {id:'fuses2',m:[240,0,40],stand:[240,18],face:'b',when:()=>!!F.c.power,act:async()=>{await say("Every light on the cabinet is green. The needle sits steady.");}},
+  {id:'lever',m:[285,0,40],stand:[288,18],face:'b',hot:true,when:()=>!!F.c.power&&!F.c.bellready,act:async()=>{
+   const a=await choose(['Throw the lever','Not yet'],"A lever, marked with a small brass bird.");if(a!==0)return;
+   setf('bellready');sfx.hit();await say("It moves as if it was oiled yesterday.");
+   await say("Somewhere in the crate, a hammer draws back, and holds.");
+   await say("Up in the hut, on the console, a small brass button has started to glow. You know it as surely as if you had built it.");
+   hint('Climb back up the ladder, on the left.');}},
+  {id:'door',m:[425,0,40],stand:[425,18],face:'b',act:async()=>{await say("TO QUAY. The door is rusted shut.");await say("Behind it the tunnel runs under the whole town, down to the landing: one wire, thirty years long.");}},
+  {id:'ladder',m:[36,0,44],stand:[40,18],face:'b',hot:true,when:()=>!!F.c.bellready,act:async()=>{const a=await choose(['Climb back up','Not yet'],"The ladder up to the hill.");if(a===0)await enter('c6hill2');}},
+  {id:'ladder2',m:[36,0,44],stand:[40,18],face:'b',when:()=>!F.c.bellready,act:async()=>{const a=await choose(['Climb back up','Not yet'],"The ladder up to the hill. You haven't finished down here.");if(a===0)await enter('c6hill2');}}
+ ]}
+});
+const HARPOS={noor:[142,70],tavi:[290,46],june:[366,116]},HARPOS2={noor:[186,136],tavi:[278,116],june:[366,132]},TUNPOS={noor:[204,100],tavi:[250,140],june:[420,64]};
+DATA.c4harbour.spots.push(
+ fspot('noor',HARPOS,async()=>{await say("The 14 used to end here. Last bus meets last boat. It's on every timetable up to thirty years ago, and none after.",'Noor');}),
+ fspot('tavi',HARPOS,async()=>{await say("It's nice here. Why does nobody come here? It's really nice.",'Tavi');await say("He hears himself, and goes quiet.");}),
+ fspot('june',HARPOS,async()=>{await say("June is recording the water.");await say("Listen to that. No hum. First time all week.",'June');}));
+DATA.c5harbour.spots.push(
+ fspot('noor',HARPOS2,async()=>{await say("Noor is counting heads, with her pencil, without writing.");await say("Forty-one. And then some who aren't that old. That's this year's.",'Noor');}),
+ fspot('tavi',HARPOS2,async()=>{await say("They come here every night? All of them? And we've been asleep?",'Tavi');}),
+ fspot('june',HARPOS2,async()=>{await say("June has stopped the tape.");await say("I don't want this one recorded. I just want to have heard it.",'June');}));
+DATA.c6tunnel.spots.push(
+ fspot('noor',TUNPOS,async()=>{await say("This isn't on any plan of the hill. I checked the plans. I checked them twice.",'Noor');}),
+ fspot('tavi',TUNPOS,async()=>{await say("Your mum has a secret lair. Mine has a sewing box.",'Tavi');}),
+ fspot('june',TUNPOS,async()=>{await say("June has one hand flat on the rusted door.");await say("It hums all the way down. Like a string.",'June');}));
+DATA.c6tunnel.spots.forEach(s=>{if(FR.indexOf(s.id)>=0)s.when=()=>came().indexOf(s.id)>=0;});
+// the hill again, after the tunnel
+DATA.c6hill.spots.push({id:'hatch',m:[81,96,6],stand:[112,104],hot:true,when:()=>stubCount()===5,act:async()=>{
+ if(!F.c.tunnel){await say("The drum of cable from the drawing. You put your shoulder to it. It rolls, easier than it should.");await say("Under it: an iron hatch, and a ladder going down into the hill.");}
+ const a=await choose(['Climb down','Not yet'],"The hatch. Warm air comes up out of it, and the hum.");if(a!==0)return;setf('tunnel');await enter('c6tunnel');}});
+DATA.c6hill2=Object.assign({},DATA.c6hill,{spawn:[112,110],spots:DATA.c6hill.spots.filter(s=>s.id!=='hatch').concat([{id:'hatch2',m:[81,96,6],stand:[112,104],act:async()=>{const a=await choose(['Climb down again','Not yet'],"The hatch. You left it open.");if(a===0)await enter('c6tunnel');}}])});
+Object.assign(INTRO,{
+ c2lib:async()=>{
+  await say("The library is on your way out, and the homework is due tomorrow.");
+  await say("If this town forgot something, the newspapers didn't. That is the idea, anyway.");
+  await say("It smells of floor polish and other people's quiet.");
+  hint('Look around. Ms. Pell is at the front desk. When you are done, leave at the bottom.');
+ },
+ c4harbour:async()=>{
+  const p=party();
+  await say("Noor's old timetable says the 14 used to end here. So you walk to where the 14 used to end.");
+  await say("Nobody has used this road in years. The "+(p.length===3?"four":p.length===2?"three":"two")+" of you use it.");
+  await say("A quay. A booth. A lamp that still comes on at dusk, for nobody.");
+  hint('Look around. Start with the ticket booth, on the left.');
+ },
+ c5harbour:async()=>{
+  await say("You follow them down the old road. They don't look back. They never look back.");
+  await say("The landing, at 3:17. The lamp is lit, the booth is lit, and the quay is full of people.");
+  await say("You can see the river through every one of them.");
+  await say("They are all humming. Four notes, over and over.");
+  hint('Look around. The empty bell frame is at the back, on the right.');
+ },
+ c6tunnel:async()=>{
+  if(F.c.power){lamp(1);await say("The tunnel under the hill. The lamps are on now.");return;}
+  await say("A tunnel, lined with brick, under the hill and the hut and the tower.");
+  await say("One work lamp is on. Somebody was here tonight.");
+  hint('Look around. Start with the workbench, on the left.');
+ },
+ c6hill2:async()=>{
+  await say("Back on the hill. The rain hasn't moved.");
+  hint('The door of the relay hut is straight ahead.');
+ }
+});
+// small new events in places you already know
+DATA.c3hour.spots.push({id:'miradesk',m:[370,146,32],stand:[330,162],act:async()=>{
+ await say("The window desk. In here it still has her things on it: a ruler, a rubber shaped like a strawberry.");
+ if(F.stub&&F.stub.desk)return;
+ await say("And under the lid, something that isn't hers. Half a ferry ticket.");
+ await say("That wasn't there yesterday. Nothing moves in here. Nothing ever moves.",'Mira');
+ await say("So somebody walks about in the Hour who isn't one of us.",'Mira');
+ await stub('desk');}});
+DATA.c3street.spots.push({id:'busstop',m:[214,162,50],stand:[196,168],act:async()=>{await say("The timetable at the stop. At 3:17 the scratched-out name is back.");await say("FERRY LANDING. Connects with the night boat.");}});
+DATA.c5street.spots.push({id:'shop',m:[112,0,66],stand:[108,16],face:'b',act:async()=>{await say("Dad is in the shop window, winding the clock. He winds it every Sunday.");await say("It has said 3:17 all week. He winds it anyway, and nods, as if that was that.");}});
+{const t=DATA.c2shop.spots.find(s=>s.id==='table'),a0=t.act;t.act=async()=>{await a0();if(F.stub&&F.stub.shop)return;
+ await glimTo(81,128,34);await say("Glim taps the back of the quiet set, twice.");await say("You lift the cover. Taped inside, where a valve should be: half a ferry ticket.");glim.tgt=null;
+ await say("Whoever hid it knows this shop well enough to know which set nobody will ever buy.");await stub('shop');};}
+{const r=DATA.c4room.spots.find(s=>s.id==='radio'),a0=r.act;r.act=async()=>{
+ if(F.clues.mayday){await say("The set is only warm again. You know what is in it now.");return;}
+ await a0();await say("Tonight the dial light is on. Very faint, the colour of weak tea.");
+ if(!(await dialPuzzle())){await say("You take your hand off the dial. The light stays on, waiting.");return;}
+ await say("The third voice comes up clear, all at once, as if someone had opened a door.");
+ sfx.static();await say("Wren to Ferry Landing. Wren to Ferry Landing. We can't see you. We can't see the landing.",'The radio');
+ await say("Ring the bell. Somebody ring the bell.",'The radio');
+ await say("Then only the engine. Then not even that.");
+ await addClue('mayday');};}
+DATA.night.music='mystery';DATA.c2shop.music='mystery';DATA.c4room.music='mystery';DATA.c4hour.music='hour';
+// the tower: two people have more to say now
+{const m=DATA.c6tower.spots.find(s=>s.id==='mom'),a0=m.act;m.act=async()=>{await a0();if(!F.c.kate||F.c.momk)return;setf('momk');
+ await say("I found your cardigan, Mom. Under the hill. And your notes.",'You');
+ await say("I don't write notes.",'Mom');
+ await say("Her hand goes to her pocket. It comes out holding a stub of pencil, and she looks at it as if it had bitten her.");
+ await say("Up here I remember all of it. On the way down I lose it, a step at a time.",'Mom');
+ await say("So that's what I do with the middle steps. I write to whoever might be braver than me.",'Mom');
+ await say("She looks at you properly, for the first time all week.");
+ await say("It was you. Of course it was you.",'Mom');};}
+{const m=DATA.c6tower.spots.find(s=>s.id==='teacher'),a0=m.act;m.act=async()=>{await a0();if(!F.ded.survivor||F.c.brandt)return;setf('brandt');
+ await say("Forty-two tickets, sir. Forty-one names. Child's single.",'You');
+ await say("Mr. Brandt puts his glasses back on, slowly.");
+ await say("I was nine. My sister had forgotten her scarf, and I ran home for it. The boat didn't wait.",'Mr. Brandt');
+ await say("I have set that homework every year I have taught. I owe her the question. I never once had the nerve to answer it.",'Mr. Brandt');};}
+ENDNAME.bell='Landfall';
+async function endBell(){
+ const L=F.lost&&!F.saved?NAMES[F.lost]:null,c=came();
+ await say("On the console, between the dial and the switch, a small brass button is glowing. It has a bird on it.");
+ await say("That has never worked. Dad said it was for show.",'Mom');
+ await say("You press it.");
+ sfx.pop();await wait(500);bellTone(50);bellTone(62);await wait(1400);
+ await say("Under the hill, a hammer falls.");
+ bellTone(50);bellTone(62);await wait(900);
+ await say("The Wren's bell rings, for the first time in thirty years.");
+ await say("The hum tries to swallow it, and can't. A bell isn't a thing you can make slide off.");
+ hum(0.04);await say("The needle swings down out of the red by itself. The tape of Grandpa's voice runs to its end, and clicks.");
+ await say("Down at the landing, everyone on the quay has stopped humming.");
+ bellTone(50);bellTone(62);await fade(1,900,'#dfe8ee');
+ await say("Out of the fog, thirty years late, with every lamp lit, the Wren comes in.");
+ await say("She ties up as if she had only been round the point.");
+ await say("The town wakes, all at once, the way you wake when someone says your name. People come down the old road in coats over pyjamas.");
+ await say("Nobody runs. Everybody knows exactly where they are going.");
+ await say("Mom is seventeen again for as long as it takes to say one thing to her sister. Then she is your mom, and crying, and fine.");
+ await say("Mr. Brandt hands a scarf up over the rail. A girl of twelve takes it, and tells him he took his time.");
+ hum(0);await say("It lasts an hour. The Hour, used at last for what an hour is for.");
+ await say("Then the forty-one go back aboard. The ticket collector counts them on, and this time he counts them off.");
+ await say("The Wren casts off, with the whole town on the quay to see her out. Nobody is forgotten. They are only gone, which is different.");
+ const li=[["Over Dad's shop, the clock ticks, and says 3:18."],
+  ["Monday. The window desk has a bag on it. The bakery opens. The 14 stops at Ferry Landing, and the name is back on the timetable."]];
+ if(L)li.push([L+" is back too, asking why everyone keeps hugging people."]);
+ li.push(["The bell hangs at the landing again. Mr. Brandt rings it every evening at dusk. He is not very good at it yet."],
+  ["There is no shadow at Grandpa's bench any more. The iron is cold. Dad picks it up, and says: he'd have liked that."],
+  [c.length===3?"Noor writes it all down. Tavi makes the tea. June records the bell, and for once plays it to everyone.":"The ones who climbed the hill with you tell it to the ones who didn't, until everybody has it."],
+  ["Glim sleeps in the bell, where the echo is."]);
+ music('ending');await ending('bell',li);
+}
+{const i0=INTRO.c6hill;INTRO.c6hill=async()=>{await i0();if(F.phase==='c6hill'&&came().length&&stubCount()===5)hint('The drawing on the stubs shows the cable drum, on the left. Or go straight in by the door.');};}
+
+window.LanternDebug={go:ph=>enter(ph),MOODS:MOODS,S:S,hero:hero,glim:glim,F:()=>F,spots:()=>visibleSpots().map(s=>s.id),use:id=>{const s=DATA[sceneKey].spots.find(q=>q.id===id);if(s)useSpot(s);},busy:()=>busy,scene:()=>sceneKey,nav:()=>nav,findPath:findPath,DATA:DATA,NAV:NAV,
  warp:(x,y)=>{hero.x=x;hero.y=y;hero.path=null;hero.light=null;},
  check:()=>{const d=DATA[sceneKey],bad=[];if(!nav.free(d.spawn[0],d.spawn[1]))bad.push('spawn');for(const s of d.spots){if(!nav.free(s.stand[0],s.stand[1]))bad.push(s.id);else if(!findPath(nav,d.spawn[0],d.spawn[1],s.stand[0],s.stand[1]))bad.push(s.id+' (no path)');}return bad;},
- npcs:()=>npcs,cacheKeys:()=>Object.keys(cache)};
+ npcs:()=>npcs,cacheKeys:()=>Object.keys(cache),MU:MU,puz:()=>PZ?PZ.id:null,solve:()=>{if(PZ)PZ.solve();},leavePuz:()=>{if(PZ)PZ.leave();},store:store,slotInfo:slotInfo,saveSlot:saveSlot,loadSlot:loadSlot,cp:()=>CP,moodOf:moodOf,overlay:()=>overlayUp()};
 load();
 })();
 
+</script>
+<script>
+// Offline copy: only where the page is served on its own over https. Where sw.js is missing, nothing happens.
+(function(){try{if(!('serviceWorker' in navigator)||location.protocol!=='https:'||window.top!==window.self)return;
+ var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+ navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}})();
 </script>
 </body>
 </html>
